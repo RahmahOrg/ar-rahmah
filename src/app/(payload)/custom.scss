@@ -1,0 +1,833 @@
+/*
+ * Ar Rahmah brand for the Payload admin (light theme only, admin.theme = 'light').
+ * Tokens from src/app/(frontend)/styles/tokens.css: navy #0A2A55 (ink), gold #E9B824 (accent),
+ * paper #FAF7F0, Newsreader 600 headings, Public Sans body, 4px radius.
+ *
+ * These rules are unlayered, so they win over Payload's own styles (which live in @layer payload-default).
+ * Contrast: gold is never used as text on light backgrounds. Gold fills always carry navy text.
+ * Fonts are loaded by src/admin/components/Fonts.tsx (admin.components.providers).
+ */
+
+:root {
+  --ar-navy: #0a2a55;
+  --ar-navy-2: #12366a; /* hover / active row on the navy nav */
+  --ar-navy-deep: #061d3b;
+  --ar-gold: #e9b824;
+  --ar-gold-hover: #d9a81a;
+  --ar-paper: #faf7f0;
+  --ar-paper-2: #f2ede1;
+  --ar-on-ink: #faf7f0;
+  --ar-on-ink-muted: #c8d2e3; /* 9.3:1 on navy */
+  --ar-rule: #e0d9c7;
+  --ar-muted: #5f6676; /* 5.4:1 on paper */
+
+  --font-body: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: 'Newsreader', Georgia, ui-serif, serif;
+  --font-serif: var(--font-display);
+
+  --style-radius-s: 4px;
+  --style-radius-m: 4px;
+  --style-radius-l: 6px;
+
+  /* Elevation scale: warm paper (low) to navy ink (high). 400+ is safe for text on paper (AA). */
+  --theme-elevation-0: #fffdf9;
+  --theme-elevation-50: #f4f0e6;
+  --theme-elevation-100: #ece6d8;
+  --theme-elevation-150: #e0d9c7;
+  --theme-elevation-200: #d0c8b4;
+  --theme-elevation-250: #bdb6a4;
+  --theme-elevation-300: #a8a396;
+  --theme-elevation-350: #8e8d8a;
+  --theme-elevation-400: #5f6676;
+  --theme-elevation-450: #575f72;
+  --theme-elevation-500: #4e586c;
+  --theme-elevation-550: #465168;
+  --theme-elevation-600: #3d4a63;
+  --theme-elevation-650: #34435e;
+  --theme-elevation-700: #2b3b59;
+  --theme-elevation-750: #1f3356;
+  --theme-elevation-800: #0a2a55;
+  --theme-elevation-850: #082448;
+  --theme-elevation-900: #061d3b;
+  --theme-elevation-950: #04152c;
+  --theme-elevation-1000: #020d1e;
+
+  --theme-bg: var(--ar-paper);
+  --theme-bg-color: var(--ar-paper);
+  --theme-input-bg: #ffffff;
+  --theme-text: var(--ar-navy);
+  --theme-border-color: var(--theme-elevation-150);
+  --theme-overlay: rgba(6, 29, 59, 0.55);
+
+  /* Success = brand green (Payload's default "success" is blue). */
+  --theme-success-50: #eef7f1;
+  --theme-success-100: #dcefe3;
+  --theme-success-150: #c6e5d1;
+  --theme-success-200: #add9bd;
+  --theme-success-250: #93cca8;
+  --theme-success-300: #78be92;
+  --theme-success-350: #5eaf7d;
+  --theme-success-400: #469f69;
+  --theme-success-450: #348f59;
+  --theme-success-500: #267f4c;
+  --theme-success-550: #1e7043;
+  --theme-success-600: #18623b;
+  --theme-success-650: #135533;
+  --theme-success-700: #10492c;
+  --theme-success-750: #0d3e26;
+  --theme-success-800: #0b3320;
+  --theme-success-850: #09291a;
+  --theme-success-900: #071f14;
+  --theme-success-950: #05160e;
+
+  --accessibility-outline: 2px solid #8a6a00; /* dark gold focus ring, 4.9:1 on paper */
+}
+
+html,
+body {
+  background: var(--ar-paper);
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ar-navy);
+}
+
+/* ---------- headings ---------- */
+.template-default h1,
+.template-default h2,
+.template-minimal h1,
+.template-minimal h2,
+.doc-header__title,
+.list-header__title,
+.render-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ar-navy);
+}
+
+/* ---------- side nav: navy with paper text and a gold marker ---------- */
+.nav {
+  background: var(--ar-navy);
+  color: var(--ar-on-ink);
+  border-right: 0;
+}
+.nav__scroll {
+  --nav-padding-inline-start: 24px;
+  --nav-padding-inline-end: 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ar-navy-2) transparent;
+}
+.nav-group {
+  margin-bottom: 18px;
+}
+.nav-group__toggle {
+  color: var(--ar-on-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  min-height: 32px;
+  align-items: center;
+}
+.nav-group__toggle:hover,
+.nav-group__toggle:focus-visible {
+  color: var(--ar-on-ink);
+}
+.nav-group__toggle svg {
+  margin-top: 0;
+}
+.nav-group__indicator svg .stroke,
+.nav-group__toggle:hover .stroke,
+.nav-group__toggle:focus-visible .stroke {
+  stroke: var(--ar-on-ink-muted);
+}
+.nav__link,
+.nav a.nav__link {
+  color: var(--ar-on-ink);
+  font-size: 15px;
+  line-height: 22px;
+  min-height: 40px;
+  padding: 9px 12px;
+  margin-inline: -12px;
+  border-radius: var(--style-radius-s);
+  width: calc(100% + 24px);
+}
+.nav a.nav__link:hover,
+.nav a.nav__link:focus-visible {
+  background: var(--ar-navy-2);
+  text-decoration: none;
+}
+.nav a.nav__link:focus-visible,
+.ar-navlinks__link:focus-visible {
+  outline: 2px solid var(--ar-gold);
+  outline-offset: 0;
+}
+.nav__link:has(.nav__link-indicator) {
+  background: var(--ar-navy-2);
+  font-weight: 600;
+  padding-left: 12px;
+}
+.nav__link-indicator {
+  inset-inline-start: 0;
+  width: 4px;
+  height: 100%;
+  top: 0;
+  border-radius: var(--style-radius-s) 0 0 var(--style-radius-s);
+  background: var(--ar-gold);
+}
+.nav__controls,
+.nav__controls a,
+.nav__controls button {
+  color: var(--ar-on-ink);
+}
+.nav__controls svg .stroke,
+.nav__log-out svg .stroke {
+  stroke: var(--ar-on-ink);
+}
+.nav__controls svg .fill,
+.nav__log-out svg .fill {
+  fill: var(--ar-on-ink);
+}
+.nav__log-out,
+.nav__controls .popup-button {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ar-on-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+/* Say it in words, not only the door icon */
+.nav__log-out::after {
+  content: 'Log keluar';
+  font-size: 15px;
+}
+
+/* Custom links at the top of the nav (src/admin/components/NavLinks.tsx) */
+.ar-navlinks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(200, 210, 227, 0.25);
+}
+.ar-navlinks__link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 9px 12px;
+  margin-inline: -12px;
+  border-radius: var(--style-radius-s);
+  color: var(--ar-on-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  position: relative;
+}
+.ar-navlinks__link:hover {
+  background: var(--ar-navy-2);
+}
+.ar-navlinks__link.is-active {
+  background: var(--ar-navy-2);
+  box-shadow: inset 4px 0 0 var(--ar-gold);
+}
+
+/* ---------- header ---------- */
+.app-header__bg,
+.app-header--show-bg .app-header__bg {
+  background: var(--ar-paper);
+}
+.hamburger {
+  background: #fff;
+  color: var(--ar-navy);
+  box-shadow: 0 0 0 1px var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+}
+.hamburger__open-icon,
+.hamburger__close-icon {
+  margin: auto;
+}
+.hamburger:hover {
+  background: var(--ar-paper-2);
+  box-shadow: 0 0 0 1px var(--ar-navy);
+}
+/* While the nav is open the toggler sits on navy: make it a light-on-navy close button. */
+.nav-toggler--is-open,
+.app-header__mobile-nav-toggler.nav-toggler--is-open {
+  opacity: 1;
+}
+.nav-toggler--is-open .hamburger,
+.template-default--nav-open .template-default__nav-toggler .hamburger,
+.nav__mobile-close .hamburger {
+  background: transparent;
+  color: var(--ar-on-ink);
+  box-shadow: 0 0 0 1px rgba(200, 210, 227, 0.6);
+}
+.nav-toggler--is-open .hamburger:hover,
+.template-default--nav-open .template-default__nav-toggler .hamburger:hover {
+  background: var(--ar-navy-2);
+}
+/* Desktop/tablet nav toggler (Payload hides it below 769px; do not override that). */
+@media (min-width: 769px) {
+  .template-default__nav-toggler .hamburger {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+/* Long breadcrumbs must not push the account button off small screens. */
+.app-header__step-nav-wrapper {
+  min-width: 0;
+  overflow: hidden;
+}
+.ar-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.step-nav__home {
+  width: 28px !important;
+  height: 28px !important;
+}
+.step-nav a {
+  color: var(--ar-navy);
+}
+
+/* ---------- buttons: gold fill + navy text (primary), navy outline (secondary) ---------- */
+.btn--style-primary {
+  --color: var(--ar-navy);
+  --bg-color: var(--ar-gold);
+  --hover-bg: var(--ar-gold-hover);
+  --hover-color: var(--ar-navy);
+  font-weight: 600;
+}
+.btn--style-primary.btn--disabled {
+  --bg-color: var(--theme-elevation-150);
+  --color: var(--theme-elevation-500);
+}
+.btn--style-secondary {
+  --color: var(--ar-navy);
+  --btn-border: 1px solid var(--ar-navy);
+  --hover-color: var(--ar-navy);
+  --hover-bg: var(--ar-paper-2);
+  --hover-btn-border: 1px solid var(--ar-navy);
+}
+.btn--style-pill {
+  --bg-color: var(--theme-elevation-100);
+  --hover-bg: var(--theme-elevation-150);
+}
+/* "Tambah baharu" next to a list title is the main action there: gold */
+.list-create-new-doc__create-new-button.btn--style-pill {
+  --bg-color: var(--ar-gold);
+  --hover-bg: var(--ar-gold-hover);
+  --color: var(--ar-navy);
+  --hover-color: var(--ar-navy);
+  font-weight: 600;
+}
+
+/* "Lihat di laman" preview link: show the words, not just an icon */
+.preview-btn {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-color: var(--ar-navy);
+  color: var(--ar-navy);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.preview-btn::before {
+  content: 'Lihat di laman';
+}
+.preview-btn .icon {
+  position: static;
+  transform: none;
+}
+.preview-btn:hover {
+  background: var(--ar-paper-2);
+}
+
+/* "Pratonton langsung" (Live Preview) toggle: words next to the eye icon, gold when open */
+.live-preview-toggler {
+  width: auto;
+  height: auto;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 34px;
+  border-color: var(--ar-navy);
+  color: var(--ar-navy);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.live-preview-toggler::before {
+  content: 'Pratonton langsung';
+}
+.live-preview-toggler .icon {
+  left: 18px;
+}
+.live-preview-toggler:hover {
+  background: var(--ar-paper-2);
+}
+.live-preview-toggler--active {
+  background: var(--ar-gold);
+  border-color: var(--ar-gold);
+}
+.live-preview-toggler--active::before {
+  content: 'Tutup pratonton';
+}
+
+/* Document controls bar (Status · autosave · Kali terakhir diubah · Ditambah). Above 1024px Payload squeezes every
+   item and cuts the dates ("8 D…") when space is short, e.g. with Live Preview open. Instead keep each item whole:
+   items that do not fit wrap onto a hidden second line, so the least important (Ditambah, then the last-change date)
+   drop out first. The full date stays in each item's tooltip and in Sejarah versi. ≤1024px Payload scrolls the row. */
+@media (min-width: 1025px) {
+  .doc-controls__meta {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    max-height: calc(var(--base) * 1.2);
+    overflow: hidden;
+  }
+  .doc-controls__meta > li {
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- forms ---------- */
+.field-description,
+.view-description,
+.custom-view-description {
+  color: var(--ar-muted);
+}
+.view-description,
+.custom-view-description {
+  font-size: 15px;
+  max-width: 70ch;
+}
+.tabs-field__tab-button {
+  color: var(--ar-muted);
+  opacity: 1;
+}
+.tabs-field__tab-button:hover,
+.tabs-field__tab-button--active {
+  color: var(--ar-navy);
+}
+.tabs-field__tab-button--active:after {
+  height: 3px;
+  background: var(--ar-gold);
+}
+
+/* Info note (src/admin/components/AdminNote.tsx) */
+.ar-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  margin-bottom: calc(var(--base) * 1);
+  background: var(--ar-paper-2);
+  border-left: 4px solid var(--ar-gold);
+  border-radius: var(--style-radius-s);
+  color: var(--ar-navy);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ar-note__link {
+  font-weight: 600;
+  color: var(--ar-navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- list tables ---------- */
+.table thead {
+  color: var(--ar-muted);
+}
+.table tbody tr:nth-child(odd) {
+  background: var(--ar-paper-2);
+}
+.table a {
+  color: var(--ar-navy);
+  font-weight: 600;
+}
+
+/* ---------- login page ---------- */
+.template-minimal {
+  background: var(--ar-paper);
+}
+.template-minimal__wrap {
+  background: #fff;
+  border: 1px solid var(--ar-rule);
+  border-top: 4px solid var(--ar-navy);
+  border-radius: var(--style-radius-l);
+  padding: 32px 28px 28px;
+  box-shadow: 0 8px 24px rgba(6, 29, 59, 0.06);
+}
+.login__brand {
+  margin-bottom: 28px;
+}
+.login .form-submit .btn,
+.login button[type='submit'] {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+.ar-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.ar-logo__mark {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.ar-logo__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ar-logo__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ar-navy);
+}
+.ar-logo__sub {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ar-muted);
+}
+
+/* ---------- dashboard (src/admin/components/Dashboard.tsx) ---------- */
+.ar-dash {
+  padding-top: 8px;
+  padding-bottom: var(--spacing-view-bottom);
+  max-width: 1100px;
+}
+.ar-dash__date {
+  margin: 0 0 4px;
+  color: var(--ar-muted);
+  font-size: 14px;
+}
+.ar-dash__title {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 3vw + 12px, 44px);
+  line-height: 1.1;
+}
+.ar-dash__role {
+  margin: 0;
+  color: var(--ar-muted);
+  font-size: 15px;
+}
+.ar-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ar-navy);
+  color: var(--ar-on-ink);
+  font-weight: 600;
+  font-size: 13px;
+}
+.ar-dash__counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 28px 0 8px;
+}
+.ar-counter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--ar-rule);
+  border-radius: var(--style-radius-m);
+  color: var(--ar-navy);
+  text-decoration: none;
+  min-height: 44px;
+}
+.ar-counter:hover {
+  border-color: var(--ar-navy);
+}
+.ar-counter__n {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1;
+}
+.ar-counter__label {
+  font-size: 14px;
+  color: var(--ar-muted);
+}
+.ar-counter--alert {
+  border-color: var(--ar-gold);
+  box-shadow: inset 0 4px 0 var(--ar-gold);
+}
+.ar-dash__section {
+  margin-top: 36px;
+}
+.ar-dash__h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.ar-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: 12px;
+}
+.ar-action {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 84px;
+  padding: 16px 20px;
+  border-radius: var(--style-radius-m);
+  background: var(--ar-navy);
+  color: var(--ar-on-ink);
+  text-decoration: none;
+  transition: background 120ms ease-out;
+}
+.ar-action:hover {
+  background: var(--ar-navy-2);
+}
+.ar-action__label {
+  font-size: 17px;
+  font-weight: 600;
+}
+.ar-action__sub {
+  font-size: 13px;
+  color: var(--ar-on-ink-muted);
+}
+.ar-action--primary {
+  background: var(--ar-gold);
+  color: var(--ar-navy);
+}
+.ar-action--primary:hover {
+  background: var(--ar-gold-hover);
+}
+.ar-action--primary .ar-action__sub {
+  color: var(--ar-navy);
+}
+.ar-action:focus-visible,
+.ar-counter:focus-visible,
+.ar-chip:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: 2px;
+}
+.ar-groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ar-rule);
+}
+.ar-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 8px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ar-rule);
+}
+.ar-group__title {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+}
+.ar-group__text p {
+  margin: 0;
+  color: var(--ar-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ar-group__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+}
+.ar-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ar-navy);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ar-chip:hover {
+  border-color: var(--ar-navy);
+  background: var(--ar-paper-2);
+}
+
+/* ---------- "Tambah Blok" picker ---------- */
+/* Block names wrap instead of being cut ("Tajuk halaman (jal…") */
+.blocks-drawer__block .thumbnail-card__label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+/* The thumbnails are pictures of the live site (public/assets/blocks): show them whole */
+.blocks-drawer__default-image {
+  background: var(--theme-elevation-50);
+}
+.blocks-drawer__default-image img {
+  object-fit: contain;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1024px) {
+  .ar-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Tap targets */
+  .nav__link,
+  .nav a.nav__link,
+  .ar-navlinks__link,
+  .ar-chip {
+    min-height: 44px;
+  }
+  .nav-group__toggle {
+    min-height: 44px;
+  }
+  .btn {
+    min-height: 44px;
+  }
+  .app-header__mobile-nav-toggler .hamburger {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .app-header__account {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-nav span {
+    max-width: 120px;
+  }
+  .tabs-field__tab-button {
+    min-height: 44px;
+    align-items: center;
+    padding-top: 6px;
+  }
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+  }
+  .list-controls__toggle-columns,
+  .list-controls__toggle-where,
+  .popup-button {
+    min-height: 44px;
+  }
+  .doc-controls .popup-button {
+    min-width: 44px;
+    justify-content: center;
+  }
+  /* Block / array row menu (⋯): a 44px target that stays inside the row header (it sat above the row before) */
+  .collapsible__actions-wrap {
+    align-items: center;
+  }
+  .collapsible__actions {
+    width: 44px;
+    height: 44px;
+  }
+  .collapsible__actions .popup,
+  .collapsible__actions .popup__trigger-wrap {
+    height: 100%;
+  }
+  .collapsible__actions .popup-button {
+    min-width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ar-dash__counters {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    margin-top: 20px;
+  }
+  .ar-counter__n {
+    font-size: 32px;
+  }
+  .ar-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ar-action {
+    min-height: 72px;
+    padding: 14px 16px;
+  }
+  .template-minimal__wrap {
+    padding: 24px 18px 20px;
+  }
+  /* Icon only on small screens; the title attribute still says "Lihat di laman" */
+  .preview-btn::before {
+    content: none;
+  }
+  .preview-btn {
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+  }
+  /* Icon only on small screens too; the title attribute says "Pratonton langsung" */
+  .live-preview-toggler::before {
+    content: none;
+  }
+  .live-preview-toggler {
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+  }
+  .live-preview-toggler .icon {
+    left: 50%;
+  }
+}
+
+@media (max-width: 480px) {
+  .ar-actions {
+    grid-template-columns: 1fr;
+  }
+  .ar-action {
+    min-height: 60px;
+  }
+  .template-minimal {
+    padding: 24px 12px;
+  }
+}

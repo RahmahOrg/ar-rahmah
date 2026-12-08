@@ -1,0 +1,21 @@
+/* PDPA consent tick in the Penaung form. The shared `.form input` rule sizes every input as a
+   full-width text box, so this one checkbox needs its own (scoped) sizing. Colours are tokens. */
+.consent.consent label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-weight: 400;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.consent input[type='checkbox'] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1em;
+  padding: 0;
+  accent-color: var(--color-ink);
+}
+.consent.consent :global(.err) {
+  margin-left: calc(1.25rem + var(--space-sm));
+}

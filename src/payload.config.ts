@@ -1,0 +1,113 @@
+import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+
+import { msOverrides } from './admin/i18n-ms'
+
+import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+import { Documents } from './collections/Documents'
+import { News } from './collections/News'
+import { Centres } from './collections/Centres'
+import { Spending } from './collections/Spending'
+import { Reports } from './collections/Reports'
+import { Tiers } from './collections/Tiers'
+import { Committee } from './collections/Committee'
+import { Enquiries } from './collections/Enquiries'
+import { Campaigns } from './collections/Campaigns'
+import { Pages } from './collections/Pages'
+
+import { SiteSettings } from './globals/SiteSettings'
+import { HomePage } from './globals/HomePage'
+import { Stats } from './globals/Stats'
+import { Donation } from './globals/Donation'
+import { Programmes } from './globals/Programmes'
+import { PenaungPage } from './globals/PenaungPage'
+import { Transparency } from './globals/Transparency'
+import { AjkPage } from './globals/AjkPage'
+import { Navigation } from './globals/Navigation'
+import { globalDrafts } from './globals/shared'
+import { COLLECTION_PATHS, GLOBAL_PATHS, LIVE_PREVIEW_BREAKPOINTS, previewURL, publicPath } from './lib/preview'
+
+/** Staff never need the "API" tab on edit screens. */
+function hideApiTab<T extends { admin?: object }>(entity: T): T {
+  return { ...entity, admin: { ...entity.admin, hideAPIURL: true } }
+}
+
+/** Every global drives a public page: drafts + autosave so changes can be previewed before publishing. */
+function withDrafts<T extends object>(global: T): T {
+  return { ...global, versions: globalDrafts }
+}
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    // Brand: light theme only (navy / gold / paper). Styles in src/app/(payload)/custom.scss.
+    theme: 'light',
+    avatar: 'default', // no Gravatar requests
+    dateFormat: 'd MMM yyyy, h:mm a',
+    meta: {
+      titleSuffix: ' · CMS Ar Rahmah',
+      description: 'Sistem pengurusan kandungan Pertubuhan Ar Rahmah Malaysia',
+      icons: [{ rel: 'icon', type: 'image/png', url: '/assets/logo.png' }],
+    },
+    components: {
+      graphics: {
+        Logo: '/admin/components/Logo#Logo',
+        Icon: '/admin/components/Icon#Icon',
+      },
+      providers: [
+        '/admin/components/Fonts#Fonts',
+        '/admin/components/NavDesktop#NavDesktop',
+        '/admin/components/SelectPlaceholderTitle#SelectPlaceholderTitle',
+      ],
+      beforeNavLinks: ['/admin/components/NavLinks#NavLinks'],
+      views: {
+        dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
+      },
+    },
+    // Live Preview ("Pratonton langsung"): the public page in an iframe beside the form, refreshed on every
+    // autosave. Server-side pattern (RefreshRouteOnSave + Next Draft Mode), see src/lib/preview.ts.
+    livePreview: {
+      collections: Object.keys(COLLECTION_PATHS),
+      globals: Object.keys(GLOBAL_PATHS),
+      breakpoints: LIVE_PREVIEW_BREAKPOINTS,
+      url: ({ data, collectionConfig, globalConfig }) => {
+        const path = publicPath({ collection: collectionConfig?.slug, global: globalConfig?.slug, data })
+        return path ? previewURL(path) : null
+      },
+    },
+  },
+  // Malay UI: Payload ships no "ms" language. English stays the only language (Payload's default)
+  // and its visible strings are overridden with Malay in src/admin/i18n-ms.ts.
+  i18n: {
+    fallbackLanguage: 'en',
+    translations: { en: msOverrides },
+  },
+  // Collection order sets the nav group order: Halaman, Berita, Kempen, Pertanyaan, Senarai data, Tetapan (BUILD-NOTES §9).
+  collections: [Pages, News, Campaigns, Enquiries, Centres, Spending, Reports, Tiers, Committee, Media, Documents, Users].map(hideApiTab),
+  globals: [HomePage, Stats, Programmes, Donation, Transparency, PenaungPage, AjkPage, SiteSettings, Navigation]
+    .map(hideApiTab)
+    .map(withDrafts),
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  db: sqliteAdapter({
+    client: {
+      url: process.env.DATABASE_URI || 'file:./ar-rahmah.db',
+    },
+  }),
+  sharp,
+  plugins: [],
+})
