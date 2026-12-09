@@ -90,7 +90,8 @@ export const SiteSettings: GlobalConfig = {
               type: 'checkbox',
               label: 'Papar jalur "Draf mockup" di atas laman',
               defaultValue: true,
-              admin: { description: 'Matikan apabila laman sudah sedia untuk umum.' },
+              // Bar removed from the site (client asked, 2026-12-09). Field kept unchanged so the DB schema stays; hidden.
+              admin: { hidden: true },
             },
           ],
         },

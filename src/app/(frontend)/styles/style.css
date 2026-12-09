@@ -503,10 +503,10 @@ a:active { color: var(--color-ink-2); }
 .foot a { color: var(--color-on-ink); }
 .foot a:hover { color: var(--color-accent); text-decoration-color: var(--color-accent); }
 .foot a:active { color: var(--color-on-ink-muted); }
-.foot-quote { padding-bottom: var(--space-2xl); margin-bottom: var(--space-2xl); border-bottom: 1px solid var(--color-on-ink-rule); }
-.foot-quote blockquote { font: 400 var(--text-section)/1.15 var(--font-display); color: var(--color-on-ink); max-width: 30ch; letter-spacing: var(--tracking-display); text-wrap: balance; }
-.foot figcaption { color: var(--color-on-ink-muted); }
-.foot-quote cite { display: block; margin-top: var(--space-md); font-style: normal; font-size: var(--text-sm); }
+/* Quote band: its own light section above the dark footer (was inside .foot, which made the footer look too big) */
+.quote-band { background: var(--color-paper); border-top: 1px solid var(--color-rule); padding-block: var(--section-gap-s); }
+.quote-fig blockquote { font: 400 var(--text-section)/1.15 var(--font-display); color: var(--color-ink); max-width: 30ch; letter-spacing: var(--tracking-display); text-wrap: balance; }
+.quote-fig cite { display: block; margin-top: var(--space-md); font-style: normal; font-size: var(--text-sm); color: var(--color-muted); }
 .foot-cols { display: grid; grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); }
 .foot-brand img { height: 72px; width: auto; }
 .foot-brand b { display: block; margin-top: var(--space-md); font: 600 var(--text-xl)/1.2 var(--font-display); color: var(--color-on-ink); }

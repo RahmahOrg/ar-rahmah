@@ -59,7 +59,7 @@ export const siteSettings = {
   bank_acc: '5520 3110 4857',
   facebook: 'https://www.facebook.com/',
   tiktok: 'https://www.tiktok.com/',
-  show_mock_bar: true,
+  show_mock_bar: false,
 }
 
 const rows = (xs: string[]) => xs.map((text) => ({ text }))

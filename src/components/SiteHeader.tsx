@@ -10,7 +10,7 @@ const Chev = () => (
 )
 
 /**
- * Skip link + optional "Draf mockup" bar + sticky header with nav. Markup = source site-head.
+ * Skip link + sticky header with nav. Markup = source site-head.
  * Menu items come from the "Menu laman web" global (Tetapan); the gold Sumbang button is fixed.
  * `path` = this page's path for aria-current on CMS pages (e.g. "/hubungi").
  */
@@ -33,11 +33,6 @@ export async function SiteHeader({ current, path }: { current: PageKey; path?: s
       <a className="skip" href="#main">
         Langkau ke kandungan
       </a>
-      {s.show_mock_bar !== false && (
-        <p className="mock-bar">
-          <b>Draf mockup.</b> Kandungan diurus dari <a href="/admin">CMS admin</a>.
-        </p>
-      )}
       <header className="site-head">
         <div className="container">
           <a className="brand" href="/">

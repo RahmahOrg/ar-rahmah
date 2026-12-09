@@ -2667,9 +2667,6 @@ export interface SiteSetting {
   bank_acc?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
-  /**
-   * Matikan apabila laman sudah sedia untuk umum.
-   */
   show_mock_bar?: boolean | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
