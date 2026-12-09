@@ -44,12 +44,6 @@ export function FundingStatus() {
       ) : null}
       <p className="ar-funding__meta">
         Dalam talian: {rm(bcl)} daripada {s?.count ?? 0} bayaran · Kutipan lain: {rm(offline)}
-        {id ? (
-          <>
-            {' · '}
-            <a href={`/admin/collections/bcl-payments?where[campaign][equals]=${id}`}>Lihat senarai bayaran</a>
-          </>
-        ) : null}
       </p>
       {s?.webhookUrl ? (
         <details className="ar-funding__hook">

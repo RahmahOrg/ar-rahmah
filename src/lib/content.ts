@@ -132,6 +132,7 @@ async function bySlug<C extends 'news' | 'campaigns' | 'pages'>(collection: C, s
     limit: 1,
     pagination: false,
     overrideAccess: preview,
+    joins: false as never, // the site never shows the Kempen payment list (generic C needs the cast)
   })
   return r.docs[0] ?? null
 }
@@ -176,6 +177,7 @@ export const getCampaigns = cache(async (): Promise<Campaign[]> => {
     limit: 100,
     pagination: false,
     overrideAccess: false,
+    joins: false,
   })
   return r.docs
 })

@@ -87,7 +87,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    campaigns: {
+      'funding.payments': 'bcl-payments';
+    };
+  };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
@@ -621,14 +625,38 @@ export interface Campaign {
      */
     offline?: number | null;
     show_progress?: boolean | null;
-    /**
-     * Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan dalam talian › ID borang BeriSalam).
-     */
     bcl_form_id?: number | null;
+    /**
+     * Masuk automatik dari BeriSalam setiap kali bayaran berjaya. Klik satu baris untuk butiran.
+     */
+    payments?: {
+      docs?: (number | BclPayment)[];
+      hasNextPage?: boolean;
+      totalDocs?: number;
+    };
   };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Bayaran berjaya dari borang BeriSalam, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bcl-payments".
+ */
+export interface BclPayment {
+  id: number;
+  record_id: string;
+  campaign?: (number | null) | Campaign;
+  amount: number;
+  paid_at?: string | null;
+  source?: ('webhook' | 'manual') | null;
+  form_title?: string | null;
+  form_id?: number | null;
+  form_url?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1243,25 +1271,6 @@ export interface News {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * Bayaran berjaya dari borang BeriSalam, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bcl-payments".
- */
-export interface BclPayment {
-  id: number;
-  record_id: string;
-  campaign?: (number | null) | Campaign;
-  amount: number;
-  paid_at?: string | null;
-  source?: ('webhook' | 'manual') | null;
-  form_title?: string | null;
-  form_id?: number | null;
-  form_url?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * Borang minat yang dihantar dari halaman Penaung Dakwah. Hubungi mereka, kemudian tukar status kepada "Dihubungi" atau "Selesai".
@@ -2294,6 +2303,7 @@ export interface CampaignsSelect<T extends boolean = true> {
         offline?: T;
         show_progress?: T;
         bcl_form_id?: T;
+        payments?: T;
       };
   updatedAt?: T;
   createdAt?: T;

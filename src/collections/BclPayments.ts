@@ -1,6 +1,6 @@
 import type { Access, CollectionConfig, PayloadRequest } from 'payload'
 import { GROUP } from '../admin/groups'
-import { hideFromPenulis, isEditorOrAbove, roleOf } from '../access'
+import { isEditorOrAbove, roleOf } from '../access'
 import { ACTIVITY_SLUG } from '../lib/activity'
 import { bclWebhookUrl, keyMatches, matchCampaign, parsePaidWebhook } from '../lib/bcl-webhook'
 
@@ -79,7 +79,9 @@ export const BclPayments: CollectionConfig = {
     useAsTitle: 'record_id',
     defaultColumns: ['record_id', 'campaign', 'amount', 'paid_at', 'source'],
     listSearchableFields: ['record_id', 'form_title'],
-    hidden: hideFromPenulis,
+    // Staff see payments inside each campaign (Kutipan dana › Sumbangan diterima). The full list stays for
+    // Super Admin/Admin, e.g. to give a campaign to a payment that was not matched.
+    hidden: ({ user }) => !['super-admin', 'admin'].includes(roleOf(user) ?? ''),
     description:
       'Bayaran berjaya dari borang BeriSalam, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.',
   },

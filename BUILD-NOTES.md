@@ -726,6 +726,11 @@ Rollback: restore `ar-rahmah.db.before-blocks-…` (or the scratch backup) and t
   (MYT); campaign = the campaign whose form link slug equals `form.form_code`. `module: 'Webhook_Test'` is never counted
   (it lands in Log aktiviti). Copies in Log aktiviti hide `participant`, `custom_fields`, `manual_bank_transfer` and the key.
 - If one BeriSalam form is used by several campaigns, payments go to the first match; give each campaign its own form.
+- **Payments inside the campaign (2026-12-09):** Kempen › Kutipan dana now has a `join` field `funding.payments`
+  ("Sumbangan diterima": date, order no., RM, source; newest first, 20 per page, no create button). It is virtual (no column).
+  Field access: staff only (Penulis and the public API never get it); the site queries use `joins: false`.
+  The "Sumbangan dalam talian" menu is now hidden except for Super Admin/Admin (to fix unmatched payments).
+  `funding.bcl_form_id` is hidden (BCL-only; column kept so schema sync drops nothing).
 
 ### 15.5 Schema sync on deploy (`pnpm schema:sync`, runs first in `pnpm build`)
 - Payload only pushes schema changes in dev mode. The server runs production, so `scripts/sync-schema.ts` does it

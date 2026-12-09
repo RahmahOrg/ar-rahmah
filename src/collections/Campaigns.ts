@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { GROUP } from '../admin/groups'
-import { hideFromPenulis, isEditorOrAbove, publishedOrEditor } from '../access'
+import { hideFromPenulis, isEditorOrAbove, isStaffRole, publishedOrEditor, roleOf } from '../access'
 import { slugField } from '../fields/slug'
 import { BCL_INVALID, bclEmbedUrl } from '../lib/bcl'
 import { previewURL, publicPath } from '../lib/preview'
@@ -158,14 +158,30 @@ export const Campaigns: CollectionConfig = {
           name: 'bcl_form_id',
           type: 'number',
           label: 'ID borang BeriSalam',
-          admin: {
-            description: 'Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan dalam talian › ID borang BeriSalam).',
-          },
+          // BCL's numeric form id (formable_id). BeriSalam payments match by form slug instead, so this stays hidden;
+          // the column is kept so no data is dropped on schema sync.
+          admin: { hidden: true },
         },
         {
           name: 'status_view',
           type: 'ui',
           admin: { components: { Field: '/admin/components/FundingStatus#FundingStatus' } },
+        },
+        {
+          // Virtual list (no column): every online payment linked to this campaign, newest first.
+          name: 'payments',
+          type: 'join',
+          collection: 'bcl-payments',
+          on: 'campaign',
+          label: 'Sumbangan diterima',
+          access: { read: ({ req: { user } }) => isStaffRole(roleOf(user)) },
+          defaultSort: '-paid_at',
+          defaultLimit: 20,
+          admin: {
+            allowCreate: false,
+            defaultColumns: ['paid_at', 'record_id', 'amount', 'source'],
+            description: 'Masuk automatik dari BeriSalam setiap kali bayaran berjaya. Klik satu baris untuk butiran.',
+          },
         },
       ],
     },
