@@ -25,7 +25,7 @@ export const Campaigns: CollectionConfig = {
     },
   },
   versions: {
-    drafts: { autosave: { interval: 800 } },
+    drafts: { autosave: { interval: 800 }, schedulePublish: true },
     maxPerDoc: 30,
   },
   hooks: {
@@ -129,6 +129,45 @@ export const Campaigns: CollectionConfig = {
         if (value === null || value === undefined || value === '') return true
         return bclEmbedUrl(String(value)) ? true : BCL_INVALID
       },
+    },
+    {
+      // Fundraising progress (BUILD-NOTES §15). Total = "Kutipan lain" + BCL payments of this campaign (webhook).
+      name: 'funding',
+      type: 'group',
+      label: 'Kutipan dana',
+      admin: {
+        description:
+          'Pilihan. Isi sasaran untuk papar bar kemajuan "RM x terkumpul" di halaman dan kad kempen. Bayaran BCL dikira automatik.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'target', type: 'number', label: 'Sasaran (RM)', min: 0, admin: { width: '50%', placeholder: '50000' } },
+            {
+              name: 'offline',
+              type: 'number',
+              label: 'Kutipan lain (RM)',
+              min: 0,
+              admin: { width: '50%', description: 'Tunai, pindahan bank, atau kutipan sebelum webhook BCL disambung.' },
+            },
+          ],
+        },
+        { name: 'show_progress', type: 'checkbox', label: 'Papar bar kemajuan di laman', defaultValue: true },
+        {
+          name: 'bcl_form_id',
+          type: 'number',
+          label: 'ID borang BCL',
+          admin: {
+            description: 'Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan BCL › ID borang BCL).',
+          },
+        },
+        {
+          name: 'status_view',
+          type: 'ui',
+          admin: { components: { Field: '/admin/components/FundingStatus#FundingStatus' } },
+        },
+      ],
     },
   ],
 }

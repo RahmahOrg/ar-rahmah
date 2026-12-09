@@ -10,7 +10,7 @@ import {
   type Where,
 } from 'payload'
 import { GROUP } from '../admin/groups'
-import { hideFromPenulis, isEditorOrAbove, publishedOrEditor, roleOf } from '../access'
+import { hideFromPenulis, isEditorOrAbove, isStaffRole, publishedOrEditor, roleOf } from '../access'
 import { PAGE_BLOCKS } from '../blocks'
 import { RESERVED_SLUGS, slugField } from '../fields/slug'
 import { previewURL, publicPath } from '../lib/preview'
@@ -34,7 +34,7 @@ import { SYSTEM_KEYS, SYSTEM_PAGES, isSystemKey, systemSlug } from '../lib/syste
  */
 const deleteAccess: Access = ({ id, req: { user } }) => {
   const r = roleOf(user)
-  if (r !== 'super-admin' && r !== 'editor') return false
+  if (!isStaffRole(r)) return false
   if (id === undefined || id === null) return true
   return { system_key: { exists: false } }
 }
@@ -118,7 +118,7 @@ export const Pages: CollectionConfig = {
   // System pages carry fixed createdAt dates in 2013, so they list first (Laman Utama, Penaung Dakwah, …).
   defaultSort: 'createdAt',
   versions: {
-    drafts: { autosave: { interval: 800 } },
+    drafts: { autosave: { interval: 800 }, schedulePublish: true },
     maxPerDoc: 30,
   },
   hooks: {

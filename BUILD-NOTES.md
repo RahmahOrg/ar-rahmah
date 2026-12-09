@@ -34,30 +34,34 @@ pnpm migrate:blocks   # create the 5 system pages (blocks) from the old globals;
 | penulis@arrahmah.local | Penulis (demo) |
 
 ### Roles
-- **Super Admin**: everything, including users.
+- **Super Admin**: everything, including all users.
+- **Admin** (added 2026-12-09): everything Editor can do, plus Pengguna admin for Editor and Penulis accounts
+  (add, edit, reset password, delete). Cannot create, edit or delete Admin/Super Admin accounts, cannot give
+  those roles, cannot change own role. Guarded by access rules plus the `guardRoleChange` hook in Users.ts.
+  Nobody can delete their own account (`preventSelfDelete`).
 - **Editor**: all content, media, PDFs and enquiries. Cannot manage users (sees and edits only own account).
 - **Penulis**: creates and edits Berita (drafts) and uploads images. Publishing throws
   "Penulis tidak boleh menerbitkan berita…" (403, from a `beforeChange` hook). Other collections and globals are hidden and read-only.
 
 Role matrix (R = read in admin, W = create/edit/publish, – = hidden):
 
-| Area | Super Admin | Editor | Penulis |
-|---|---|---|---|
-| Berita (`news`) | W | W | W drafts only (autosave on; publish blocked) |
-| Kempen (`campaigns`) | W | W | – |
-| Halaman (`pages`, incl. the 5 system pages; system pages cannot be deleted) | W | W | – |
-| Menu laman web (`navigation`), Tetapan and the hidden legacy globals | W | W | – |
-| Senarai data (centres, spending, reports, tiers, committee) | W | W | – |
-| Gambar (`media`) | W | W | W (upload) |
-| Fail PDF, Pertanyaan | W | W | – |
-| Pengguna admin (`users`) | W | own account | own account |
-| Live preview / draft mode | yes | yes | Berita only: drafts of Kempen, Halaman and globals stay hidden from them (REST and draft mode) |
+| Area | Super Admin | Admin | Editor | Penulis |
+|---|---|---|---|---|
+| Berita (`news`) | W | W | W | W drafts only (autosave on; publish blocked) |
+| Kempen (`campaigns`) | W | W | W | – |
+| Halaman (`pages`, incl. the 5 system pages; system pages cannot be deleted) | W | W | W | – |
+| Menu laman web (`navigation`), Tetapan and the hidden legacy globals | W | W | W | – |
+| Senarai data (centres, spending, reports, tiers, committee) | W | W | W | – |
+| Gambar (`media`) | W | W | W | W (upload) |
+| Fail PDF, Pertanyaan | W | W | W | – |
+| Pengguna admin (`users`) | W | R all; W own + Editor/Penulis | own account | own account |
+| Live preview / draft mode | yes | yes | yes | Berita only: drafts of Kempen, Halaman and globals stay hidden from them (REST and draft mode) |
 
 ## 2. File map
 
 ```
 src/payload.config.ts            collections + globals registration, sqlite adapter (DATABASE_URI)
-src/access/index.ts              anyone, isLoggedIn, isSuperAdmin, isEditorOrAbove, isSuperAdminOrSelf, hideFromPenulis
+src/access/index.ts              anyone, isLoggedIn, isSuperAdmin, isStaffRole, isEditorOrAbove, isSuperAdminOrSelf, canManageUsers/canUpdateUser/canDeleteUser, hideFromPenulis
 src/collections/*.ts             Users, Media, Documents, News, Campaigns, Pages, Centres, Spending, Reports, Tiers, Committee, Enquiries
 src/globals/*.ts                 SiteSettings, Navigation (live) + HomePage, Stats, Donation, Programmes, PenaungPage, Transparency, AjkPage
                                  (legacy: hidden, not read by the site, kept as migration source / rollback, §14.5)
@@ -155,7 +159,7 @@ Seeded: "Sumbangan terus" + "Bayaran zakat melalui MAIPs" (tax_note "pelepasan c
 
 | slug | fields | order / notes |
 |---|---|---|
-| `users` (auth) | email, `name`, `role`: 'super-admin' \| 'editor' \| 'penulis' | role editable by Super Admin only |
+| `users` (auth) | email, `name`, `role`: 'super-admin' \| 'admin' \| 'editor' \| 'penulis' | role editable by Super Admin; Admin may set Editor/Penulis only |
 | `media` (upload) | `alt`*req*; sizes `thumb` 400w, `card` 800w, `large` 1600w (only made when the original is wider) | URL `/api/media/file/<name>`. Public read |
 | `documents` (upload, PDF only) | — | public read, Editor+ write |
 | `news` (drafts + versions) | `title`*req*, `slug` (auto from title, unique), `legacy_id` (old static id "n1"…, for `berita?id=`), `category`: 'Pendidikan'\|'Dakwah'\|'Kebajikan'\|'Malaysia'\|'Pengumuman', `date` (ISO datetime)*req*, `author`, `image` (Media), `summary`, `body` (Lexical), `_status` 'draft'\|'published' | defaultSort `-date`. Public read = published only |
@@ -313,7 +317,7 @@ inside a group Payload lists collections before globals). Reorganised 2026-12-08
 | Kempen | Kempen (`campaigns`) |
 | Pertanyaan | Pertanyaan Penaung (`enquiries`) |
 | Senarai data | Islamic Centre (`centres`), Perbelanjaan tahunan (`spending`), Laporan (`reports`), Kategori Penaung (`tiers`), Ahli AJK & Penasihat (`committee`) |
-| Tetapan | Gambar (`media`), Fail PDF (`documents`), Pengguna admin (`users`, Super Admin only), Maklumat pertubuhan & hubungan (`site-settings`), Menu laman web (`navigation`) |
+| Tetapan | Gambar (`media`), Fail PDF (`documents`), Pengguna admin (`users`, Super Admin and Admin), Maklumat pertubuhan & hubungan (`site-settings`), Menu laman web (`navigation`) |
 | (hidden, group "Lama") | `home-page`, `stats`, `programmes`, `donation`, `transparency`, `penaung-page`, `ajk-page` (legacy, §14.5; still open by URL `/admin/globals/<slug>`) |
 
 Penulis sees only Berita and Gambar (`hideFromPenulis`, unchanged access rules). Slugs and field names are unchanged;
@@ -393,7 +397,7 @@ After changing admin components run `pnpm generate:importmap` (the dev server al
 - URL: `/next/preview?path=<public path>&secret=<secret>` → checks the secret AND that the request has a logged-in admin
   (else 403), turns on Next `draftMode()`, redirects to the path. `/next/exit-preview?path=` turns it off.
   Secret: `PAYLOAD_PREVIEW_SECRET` or a hash of `PAYLOAD_SECRET` (`src/lib/preview.ts`).
-- `isPreview()` (content.ts) = draft mode on AND an Editor or Super Admin; `inPreview()` = draft mode on AND any logged-in
+- `isPreview()` (content.ts) = draft mode on AND an Editor, Admin or Super Admin; `inPreview()` = draft mode on AND any logged-in
   user (Penulis included). Globals, menu, Kempen and Halaman drafts need `isPreview()`; Berita drafts need `inPreview()`;
   the preview bar / refresh-on-save run on `inPreview()`. Kempen and Halaman REST read: Editor+ all, everyone else
   published only (`publishedOrEditor`). Lists (news, campaigns) always show published items only.
@@ -656,3 +660,63 @@ Rollback: restore `ar-rahmah.db.before-blocks-…` (or the scratch backup) and t
   carta" + trust box = home `#ketelusan`. Both variants were checked identical to the old HTML.
 - `/ajk` reference port: `page-head` (common, h1 + lead, optional button → `.head-side` like /ketelusan) +
   `data-committee` ×2 (group ajk, anchor `ajk`; group penasihat, anchor `penasihat`). HTML and screenshots identical to before.
+
+## 15. Scheduled publish, Log aktiviti, CSV export, BCL fundraising (2026-12-09)
+
+### 15.1 Jadualkan terbit (scheduled publish)
+- `versions.drafts.schedulePublish: true` on Berita (`news`), Kempen (`campaigns`) and Halaman (`pages`). The Publish
+  button gets a "Jadualkan terbit" option (date, time, publish or unpublish).
+- Payload queues a `schedulePublish` job (`payload-jobs`). `jobs.autoRun` runs due jobs every minute inside the
+  long-running `next start` process (RunCloud). It would not work on serverless hosting.
+- The job runs as the user who scheduled it, so access rules and the Log aktiviti apply.
+- Penulis cannot schedule: the `payload-jobs` beforeChange hook in payload.config.ts throws (needs `jobs.runHooks: true`).
+- Scripts set `PAYLOAD_JOBS_AUTORUN=off` (`jobs.shouldAutoRun`).
+
+### 15.2 Log aktiviti (`activity-log`, Tetapan, Super Admin + Admin only, read-only)
+- `withActivityLog` / `withActivityLogGlobal` (src/lib/activity.ts) wrap every collection and global with
+  afterChange/afterDelete hooks; Users also gets afterLogin.
+- Actions: Cipta, Simpan draf, Terbit, Kemas kini, Padam, Log masuk, Muat turun (CSV export).
+- Only logged-in users are logged (public forms, BCL webhook and seeds have no user and are skipped).
+- Merging: the same user + document + action ("Simpan draf"/"Kemas kini") within 30 minutes updates one row
+  (`count`, union of `changed` field labels). This keeps the 800 ms autosave from flooding the log.
+- `changed` = top-level field labels whose value changed. Relations are compared by id only.
+- Rows older than 365 days are deleted on each login. Logging never throws; a failure is only a warning in the server log.
+
+### 15.3 Pertanyaan → CSV
+- `GET /api/enquiries/export[?status=Baharu]` (Super Admin/Admin/Editor; Penulis and the public get 403).
+- UTF-8 with BOM (Excel), Malaysia time. Cells starting with `= + - @` get a leading `'` (CSV formula injection).
+- Buttons above the Pertanyaan list (`ExportEnquiries`). Each export is logged as "Muat turun".
+
+### 15.4 Kempen › Kutipan dana + BCL webhook
+- Campaign group `funding`:
+  - `target` (Sasaran RM)
+  - `offline` (Kutipan lain: cash, bank transfer, or money collected before the webhook was connected)
+  - `show_progress`
+  - `bcl_form_id` (optional manual match)
+  - a `FundingStatus` UI field showing live totals and, for Super Admin/Admin, the webhook link.
+- Collection `bcl-payments` ("Sumbangan BCL", group Kempen). One row per successful order (`record_id`, unique).
+  - Editors read it.
+  - Super Admin/Admin may add, fix or delete rows. Rows without a campaign can be assigned by hand.
+  - The slug is not `donations` because the type `Donation` is already used by the legacy global.
+- Webhook: `POST /api/bcl-payments/webhook?key=<key>`. Paste it in BCL: Forms › Edit › Advanced › Webhook Settings.
+  - BCL does not sign webhooks or retry them.
+  - Key: `BCL_WEBHOOK_KEY` from env, or else an HMAC of `PAYLOAD_SECRET`. Changing PAYLOAD_SECRET changes the URL.
+  - Only `payment-success` with `is_paid=1` / `status=3` is stored. Amount is `subtotal_amount` (falling back to `amount`).
+  - Duplicates are ignored.
+  - Matching: `funding.bcl_form_id == formable_id`, else the same BCL form slug as the campaign's `bcl_url`.
+- Public site: `CampaignProgress` (campaign hero and cards; hidden on ended cards and when no target is set).
+  - total = offline + BCL rows.
+  - Amounts are rounded down to whole ringgit.
+  - The `%` is floored and capped at 100.
+
+### 15.5 Schema sync on deploy (`pnpm schema:sync`, runs first in `pnpm build`)
+- Payload only pushes schema changes in dev mode. The server runs production, so `scripts/sync-schema.ts` does it
+  before every build.
+- The script:
+  1. Copies the DB to `<db folder>/backups/` (keeps 10).
+  2. Asks Drizzle Kit for the diff and prints each statement.
+  3. Stops with exit 1 on data loss, so the deploy fails and the old release stays live.
+  4. Runs the statements itself, skipping only "CREATE INDEX … already exists" (the §13 bug).
+  5. Loops until up to date (max 3 passes: new relation columns cause one table rebuild on the next pass).
+- Tested on a copy of the pre-change DB: first run 35 + 38 statements, second run "already up to date",
+  integrity_check ok, row counts unchanged.

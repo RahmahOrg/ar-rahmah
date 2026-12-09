@@ -12,6 +12,7 @@ import { isSystemKey, type SystemKey } from '../../lib/system-pages'
 
 const ROLE_LABEL: Record<Role, string> = {
   'super-admin': 'Super Admin',
+  admin: 'Admin',
   editor: 'Editor',
   penulis: 'Penulis',
 }
@@ -112,7 +113,7 @@ export async function Dashboard(props: AdminViewServerProps) {
   const { payload, user } = req
   const role = roleOf(user)
   const isPenulis = role === 'penulis'
-  const isSuper = role === 'super-admin'
+  const canUsers = role === 'super-admin' || role === 'admin'
   const name = ((user as { name?: string | null } | null)?.name || user?.email || '').split(' ')[0]
 
   const count = async (collection: 'news' | 'enquiries' | 'campaigns', where: Record<string, unknown>) => {
@@ -184,7 +185,7 @@ export async function Dashboard(props: AdminViewServerProps) {
       ...g,
       links: g.links
         .map((l) => ({ label: l.label, href: hrefOf(l) }))
-        .filter((l): l is { label: string; href: string } => Boolean(l.href) && (isSuper || !l.href!.endsWith('/users'))),
+        .filter((l): l is { label: string; href: string } => Boolean(l.href) && (canUsers || !l.href!.endsWith('/users'))),
     }))
     .filter((g) => g.links.length)
 

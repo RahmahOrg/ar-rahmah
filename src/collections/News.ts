@@ -25,7 +25,7 @@ export const News: CollectionConfig = {
   defaultSort: '-date',
   versions: {
     // Autosave keeps Live Preview ("Pratonton langsung") in step while typing. Autosaves are drafts, so Penulis can use it.
-    drafts: { autosave: { interval: 800 } },
+    drafts: { autosave: { interval: 800 }, schedulePublish: true },
     maxPerDoc: 50,
   },
   access: {

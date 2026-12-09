@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { PageShell } from '@/components'
 import { BclEmbed } from '@/components/BclEmbed'
 import { CampaignGrid, campaignHref } from '@/components/CampaignCard'
+import { CampaignProgress } from '@/components/CampaignProgress'
 import { RichBody } from '@/components/RichBody'
 import { campaignEnded, getActiveCampaigns, getCampaignBySlug, getSettings } from '@/lib/content'
 import { parseBcl } from '@/lib/bcl'
@@ -69,6 +70,7 @@ export default async function KempenPage({ params }: Props) {
             </p>
             <h1>{c.title}</h1>
             {c.summary ? <p className="lead">{c.summary}</p> : null}
+            <CampaignProgress campaign={c} />
             <div className="actions">
               {ended ? (
                 <a className="btn btn-gold" href="/#sumbang">

@@ -1,0 +1,147 @@
+import type { Access, CollectionConfig, PayloadRequest } from 'payload'
+import { GROUP } from '../admin/groups'
+import { hideFromPenulis, isEditorOrAbove, roleOf } from '../access'
+import { bclWebhookUrl, keyMatches, matchCampaign, parsePaidWebhook } from '../lib/bcl-webhook'
+
+const isManager: Access = ({ req: { user } }) => {
+  const r = roleOf(user)
+  return r === 'super-admin' || r === 'admin'
+}
+
+async function readBody(req: PayloadRequest): Promise<unknown> {
+  const text = req.text ? await req.text() : ''
+  if (!text) return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    // Some senders post form-encoded data with a JSON string inside.
+    const params = new URLSearchParams(text)
+    const raw = params.get('payload') ?? params.get('data')
+    if (!raw) return null
+    try {
+      return JSON.parse(raw)
+    } catch {
+      return null
+    }
+  }
+}
+
+/**
+ * Successful BCL payments, one row per order (record_id). Filled by the BCL webhook; Super Admin/Admin may add,
+ * fix or delete rows by hand. Campaign pages add up the rows of their campaign for "RM x terkumpul".
+ */
+export const BclPayments: CollectionConfig = {
+  slug: 'bcl-payments',
+  labels: { singular: 'Sumbangan BCL', plural: 'Sumbangan BCL' },
+  defaultSort: '-paid_at',
+  admin: {
+    group: GROUP.campaigns,
+    useAsTitle: 'record_id',
+    defaultColumns: ['record_id', 'campaign', 'amount', 'paid_at', 'source'],
+    listSearchableFields: ['record_id', 'form_title'],
+    hidden: hideFromPenulis,
+    description:
+      'Bayaran berjaya dari borang BCL, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.',
+  },
+  access: {
+    read: isEditorOrAbove,
+    create: isManager,
+    update: isManager,
+    delete: isManager,
+  },
+  endpoints: [
+    {
+      // POST /api/bcl-payments/webhook?key=… (from BCL; no login). Always answers 200 for well-formed calls so BCL
+      // does not treat ignored events as failures.
+      path: '/webhook',
+      method: 'post',
+      handler: async (req) => {
+        const key = new URL(req.url ?? 'http://x').searchParams.get('key')
+        if (!keyMatches(key)) return Response.json({ ok: false, error: 'unauthorised' }, { status: 401 })
+        const paid = parsePaidWebhook(await readBody(req))
+        if (!paid) return Response.json({ ok: true, ignored: true })
+        const { payload } = req
+        const exists = await payload.count({ collection: 'bcl-payments', where: { record_id: { equals: paid.recordId } }, overrideAccess: true })
+        if (exists.totalDocs) return Response.json({ ok: true, duplicate: true })
+        const campaigns = await payload.find({
+          collection: 'campaigns',
+          limit: 500,
+          pagination: false,
+          depth: 0,
+          overrideAccess: true,
+          select: { bcl_url: true, funding: true },
+        })
+        const campaign = matchCampaign(paid, campaigns.docs)
+        try {
+          await payload.create({
+            collection: 'bcl-payments',
+            overrideAccess: true,
+            data: {
+              record_id: paid.recordId,
+              campaign,
+              amount: paid.amount,
+              paid_at: paid.paidAt ?? new Date().toISOString(),
+              form_id: paid.formId,
+              form_title: paid.formTitle,
+              form_url: paid.formUrl,
+              source: 'webhook',
+            },
+          })
+        } catch (err) {
+          // A parallel delivery of the same order hits the unique index: that is fine.
+          const again = await payload.count({ collection: 'bcl-payments', where: { record_id: { equals: paid.recordId } }, overrideAccess: true })
+          if (again.totalDocs) return Response.json({ ok: true, duplicate: true })
+          payload.logger.error({ err }, 'BCL webhook: gagal simpan bayaran')
+          return Response.json({ ok: false }, { status: 500 })
+        }
+        return Response.json({ ok: true, campaign })
+      },
+    },
+    {
+      // GET /api/bcl-payments/summary?campaign=ID: totals for the campaign edit screen.
+      path: '/summary',
+      method: 'get',
+      handler: async (req) => {
+        const r = roleOf(req.user)
+        if (!r || r === 'penulis') return Response.json({ error: 'forbidden' }, { status: 403 })
+        const id = Number(new URL(req.url ?? 'http://x').searchParams.get('campaign'))
+        let total = 0
+        let count = 0
+        if (Number.isFinite(id) && id > 0) {
+          const rows = await req.payload.find({
+            collection: 'bcl-payments',
+            where: { campaign: { equals: id } },
+            pagination: false,
+            depth: 0,
+            overrideAccess: true,
+            select: { amount: true },
+          })
+          count = rows.docs.length
+          total = rows.docs.reduce((s, d) => s + (d.amount ?? 0), 0)
+        }
+        const canSeeUrl = r === 'super-admin' || r === 'admin'
+        return Response.json({ total: Math.round(total * 100) / 100, count, webhookUrl: canSeeUrl ? bclWebhookUrl() : null })
+      },
+    },
+  ],
+  fields: [
+    { name: 'record_id', type: 'text', label: 'No. pesanan BCL', required: true, unique: true, index: true },
+    { name: 'campaign', type: 'relationship', relationTo: 'campaigns', label: 'Kempen', index: true },
+    { name: 'amount', type: 'number', label: 'Jumlah (RM)', required: true, min: 0 },
+    { name: 'paid_at', type: 'date', label: 'Tarikh bayar', admin: { date: { pickerAppearance: 'dayAndTime' } } },
+    {
+      name: 'source',
+      type: 'select',
+      label: 'Sumber',
+      defaultValue: 'manual',
+      options: [
+        { label: 'Webhook BCL', value: 'webhook' },
+        { label: 'Manual', value: 'manual' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    { name: 'form_title', type: 'text', label: 'Borang BCL', admin: { position: 'sidebar', readOnly: true } },
+    { name: 'form_id', type: 'number', label: 'ID borang BCL', admin: { position: 'sidebar', readOnly: true } },
+    { name: 'form_url', type: 'text', label: 'Pautan borang', admin: { position: 'sidebar', readOnly: true } },
+  ],
+}

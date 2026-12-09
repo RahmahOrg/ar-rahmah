@@ -70,6 +70,7 @@ export interface Config {
     pages: Page;
     news: News;
     campaigns: Campaign;
+    'bcl-payments': BclPayment;
     enquiries: Enquiry;
     centres: Centre;
     spending: Spending;
@@ -79,7 +80,9 @@ export interface Config {
     media: Media;
     documents: Document;
     users: User;
+    'activity-log': ActivityLog;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -89,6 +92,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     campaigns: CampaignsSelect<false> | CampaignsSelect<true>;
+    'bcl-payments': BclPaymentsSelect<false> | BclPaymentsSelect<true>;
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     centres: CentresSelect<false> | CentresSelect<true>;
     spending: SpendingSelect<false> | SpendingSelect<true>;
@@ -98,7 +102,9 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -135,7 +141,13 @@ export interface Config {
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -599,6 +611,21 @@ export interface Campaign {
    * Di BCL: Payments › Forms › Edit pada borang › Embed Code (paling bawah) › Copy, kemudian tampal di sini. Boleh juga tampal pautan biasa borang (https://nama-anda.bcl.my/form/nama-borang). Sistem menukarnya kepada pautan embed secara automatik. Biarkan kosong jika borang belum siap.
    */
   bcl_url?: string | null;
+  /**
+   * Pilihan. Isi sasaran untuk papar bar kemajuan "RM x terkumpul" di halaman dan kad kempen. Bayaran BCL dikira automatik.
+   */
+  funding?: {
+    target?: number | null;
+    /**
+     * Tunai, pindahan bank, atau kutipan sebelum webhook BCL disambung.
+     */
+    offline?: number | null;
+    show_progress?: boolean | null;
+    /**
+     * Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan BCL › ID borang BCL).
+     */
+    bcl_form_id?: number | null;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1218,6 +1245,25 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Bayaran berjaya dari borang BCL, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bcl-payments".
+ */
+export interface BclPayment {
+  id: number;
+  record_id: string;
+  campaign?: (number | null) | Campaign;
+  amount: number;
+  paid_at?: string | null;
+  source?: ('webhook' | 'manual') | null;
+  form_title?: string | null;
+  form_id?: number | null;
+  form_url?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Borang minat yang dihantar dari halaman Penaung Dakwah. Hubungi mereka, kemudian tukar status kepada "Dihubungi" atau "Selesai".
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1382,9 +1428,9 @@ export interface User {
    */
   name?: string | null;
   /**
-   * Super Admin: semua termasuk pengguna. Editor: semua kandungan kecuali pengguna. Penulis: tulis berita sahaja (draf, tidak boleh terbit).
+   * Super Admin: semua termasuk semua pengguna. Admin: semua kandungan dan tetapan, serta urus pengguna Editor dan Penulis. Editor: semua kandungan kecuali pengguna. Penulis: tulis berita sahaja (draf, tidak boleh terbit).
    */
-  role: 'super-admin' | 'editor' | 'penulis';
+  role: 'super-admin' | 'admin' | 'editor' | 'penulis';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1406,6 +1452,29 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Siapa ubah apa, dan bila. Simpanan automatik oleh orang yang sama pada dokumen yang sama dalam 30 minit digabung dalam satu baris. Rekod disimpan 365 hari.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-log".
+ */
+export interface ActivityLog {
+  id: number;
+  actor?: (number | null) | User;
+  actor_label?: string | null;
+  action?: ('create' | 'draft' | 'publish' | 'update' | 'delete' | 'login' | 'export') | null;
+  target_label?: string | null;
+  title?: string | null;
+  changed?: string | null;
+  /**
+   * Bilangan simpanan yang digabung dalam baris ini.
+   */
+  count?: number | null;
+  target_slug?: string | null;
+  target_id?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1421,6 +1490,98 @@ export interface PayloadKv {
     | number
     | boolean
     | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'schedulePublish';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1440,6 +1601,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'campaigns';
         value: number | Campaign;
+      } | null)
+    | ({
+        relationTo: 'bcl-payments';
+        value: number | BclPayment;
       } | null)
     | ({
         relationTo: 'enquiries';
@@ -1476,6 +1641,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'activity-log';
+        value: number | ActivityLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2118,9 +2287,33 @@ export interface CampaignsSelect<T extends boolean = true> {
       };
   body?: T;
   bcl_url?: T;
+  funding?:
+    | T
+    | {
+        target?: T;
+        offline?: T;
+        show_progress?: T;
+        bcl_form_id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bcl-payments_select".
+ */
+export interface BclPaymentsSelect<T extends boolean = true> {
+  record_id?: T;
+  campaign?: T;
+  amount?: T;
+  paid_at?: T;
+  source?: T;
+  form_title?: T;
+  form_id?: T;
+  form_url?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2302,11 +2495,59 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-log_select".
+ */
+export interface ActivityLogSelect<T extends boolean = true> {
+  actor?: T;
+  actor_label?: T;
+  action?: T;
+  target_label?: T;
+  title?: T;
+  changed?: T;
+  count?: T;
+  target_slug?: T;
+  target_id?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3040,6 +3281,35 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'news';
+          value: number | News;
+        } | null)
+      | ({
+          relationTo: 'campaigns';
+          value: number | Campaign;
+        } | null);
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

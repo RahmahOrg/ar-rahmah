@@ -68,12 +68,12 @@ const previewRole = cache(async (): Promise<string | null> => {
 export const inPreview = cache(async (): Promise<boolean> => (await previewRole()) !== null)
 
 /**
- * Draft preview of everything (globals, menu, Kempen, Halaman): Editor and Super Admin only.
+ * Draft preview of everything (globals, menu, Kempen, Halaman): Editor, Admin and Super Admin only.
  * Penulis may only preview Berita (role matrix in BUILD-NOTES §1), so for them the rest stays published.
  */
 export const isPreview = cache(async (): Promise<boolean> => {
   const r = await previewRole()
-  return r === 'super-admin' || r === 'editor'
+  return r === 'super-admin' || r === 'admin' || r === 'editor'
 })
 
 /* ---------- globals (depth 1: uploads come back as populated Media objects) ----------
@@ -314,4 +314,45 @@ export async function createEnquiry(input: EnquiryInput): Promise<EnquiryResult>
     overrideAccess: true,
   })
   return { ok: true, id: doc.id }
+}
+
+/* ---------- campaign fundraising (BUILD-NOTES §15) ---------- */
+
+export type Raised = { total: number; count: number }
+
+/** BCL payments added up per campaign id, once per request (tiny table: one row per successful payment). */
+const getBclTotals = cache(async (): Promise<Map<number, Raised>> => {
+  const r = await (await getPayloadClient()).find({
+    collection: 'bcl-payments',
+    where: { campaign: { exists: true } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { campaign: true, amount: true },
+  })
+  const m = new Map<number, Raised>()
+  for (const d of r.docs) {
+    const id = typeof d.campaign === 'object' && d.campaign ? d.campaign.id : d.campaign
+    if (typeof id !== 'number') continue
+    const cur = m.get(id) ?? { total: 0, count: 0 }
+    cur.total += d.amount ?? 0
+    cur.count += 1
+    m.set(id, cur)
+  }
+  return m
+})
+
+/**
+ * Progress of one campaign, or null when it shows no progress bar (no target, or "Papar bar kemajuan" off).
+ * total = "Kutipan lain" + BCL payments; count = BCL payments only.
+ */
+export async function getCampaignProgress(
+  c: Pick<Campaign, 'id' | 'funding'>,
+): Promise<{ total: number; target: number; count: number; pct: number } | null> {
+  const f = c.funding
+  const target = f?.target ?? 0
+  if (!f || f.show_progress === false || target <= 0) return null
+  const bcl = (await getBclTotals()).get(c.id) ?? { total: 0, count: 0 }
+  const total = Math.round(((f.offline ?? 0) + bcl.total) * 100) / 100
+  return { total, target, count: bcl.count, pct: Math.min(100, Math.floor((total / target) * 100)) }
 }

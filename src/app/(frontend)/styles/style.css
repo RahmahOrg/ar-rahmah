@@ -559,6 +559,17 @@ a:active { color: var(--color-ink-2); }
 .kempen-crumb a { font-weight: 600; }
 .kempen-status { display: inline-flex; align-items: center; min-height: var(--space-lg); padding: 0 var(--space-xs); border-radius: var(--radius-card); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-xs); font-weight: 600; line-height: 1; }
 .kempen-status.is-ended { background: var(--color-paper-3); color: var(--color-ink-2); }
+.kempen-progress { margin-block: var(--space-md); max-width: 34rem; }
+.kempen-progress.is-compact { margin-block: var(--space-sm) 0; }
+.kempen-progress__nums { margin: 0 0 var(--space-xs); font-variant-numeric: tabular-nums; }
+.kempen-progress__nums strong { font-size: var(--text-lg, 1.25rem); color: var(--color-ink); }
+.kempen-progress__nums span { color: var(--color-muted); }
+.is-compact .kempen-progress__nums { font-size: var(--text-sm); }
+.is-compact .kempen-progress__nums strong { font-size: inherit; }
+.kempen-progress__bar { height: 8px; border-radius: 999px; background: var(--color-paper-3); overflow: hidden; }
+.is-compact .kempen-progress__bar { height: 6px; }
+.kempen-progress__bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); transition: width var(--dur-long, .6s) var(--ease-out, ease-out); }
+.kempen-progress__meta { margin: var(--space-xs) 0 0; font-size: var(--text-sm); color: var(--color-muted); }
 .hero .container.kempen-facts-row { display: block; min-height: 0; }
 .kempen-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); column-gap: var(--gap-columns); margin: var(--space-2xl) 0 0; border-top: 1px solid var(--color-rule-strong); }
 .kempen-facts > div { padding: var(--space-md) 0; border-bottom: 1px solid var(--color-rule); }

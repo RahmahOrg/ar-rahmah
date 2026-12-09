@@ -342,7 +342,7 @@ export const enquiries = [
   { name: 'Contoh: Yayasan XYZ', org: 'Yayasan XYZ', tel: '019 876 5432', email: 'xyz@contoh.my', tier: 'Belum pasti, mahu taklimat dahulu', msg: '', status: 'Baharu' as const, date: '2026-11-22' },
 ]
 
-export const users: { email: string; password: string; name: string; role: 'super-admin' | 'editor' | 'penulis' }[] = [
+export const users: { email: string; password: string; name: string; role: 'super-admin' | 'admin' | 'editor' | 'penulis' }[] = [
   { email: 'admin@arrahmah.local', password: 'demo1234', name: 'Admin Ar Rahmah', role: 'super-admin' },
   // Demo accounts to test the other roles (names from data.js admins).
   { email: 'editor@arrahmah.local', password: 'demo1234', name: 'Zakaria M Hj Mydin', role: 'editor' },

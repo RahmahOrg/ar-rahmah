@@ -1,6 +1,17 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 import { GROUP } from '../admin/groups'
-import { hideFromPenulis, isEditorOrAbove } from '../access'
+import { hideFromPenulis, isEditorOrAbove, isStaffRole, roleOf } from '../access'
+import { logActivity } from '../lib/activity'
+
+/** One CSV cell: quoted, and text that Excel would run as a formula (= + - @) is prefixed with '. */
+const cell = (v: unknown): string => {
+  let s = v === null || v === undefined ? '' : String(v)
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
+  return `"${s.replace(/"/g, '""')}"`
+}
+
+const klDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 export const ENQUIRY_STATUSES = ['Baharu', 'Dihubungi', 'Selesai'] as const
 
@@ -15,7 +26,40 @@ export const Enquiries: CollectionConfig = {
     description:
       'Borang minat yang dihantar dari halaman Penaung Dakwah. Hubungi mereka, kemudian tukar status kepada "Dihubungi" atau "Selesai".',
     hidden: hideFromPenulis,
+    components: { beforeListTable: ['/admin/components/ExportEnquiries#ExportEnquiries'] },
   },
+  endpoints: [
+    {
+      // GET /api/enquiries/export[?status=Baharu]: CSV (UTF-8 with BOM so Excel shows Malay text correctly).
+      path: '/export',
+      method: 'get',
+      handler: async (req) => {
+        if (!isStaffRole(roleOf(req.user))) return Response.json({ error: 'forbidden' }, { status: 403 })
+        const status = new URL(req.url ?? 'http://x').searchParams.get('status')
+        const where: Where = status && (ENQUIRY_STATUSES as readonly string[]).includes(status) ? { status: { equals: status } } : {}
+        const r = await req.payload.find({ collection: 'enquiries', where, sort: '-createdAt', pagination: false, depth: 0, req, overrideAccess: false })
+        const head = ['Tarikh', 'Nama', 'Syarikat / organisasi', 'Telefon', 'E-mel', 'Kategori', 'Mesej', 'Status', 'Setuju PDPA']
+        const rows = r.docs.map((d) =>
+          [klDate(d.createdAt), d.name, d.org, d.tel, d.email, d.tier, d.msg, d.status, d.pdpa_consent ? 'Ya' : 'Tidak'].map(cell).join(','),
+        )
+        const csv = '\uFEFF' + [head.map(cell).join(','), ...rows].join('\r\n')
+        const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date())
+        await logActivity(req, {
+          action: 'export',
+          targetSlug: 'enquiries',
+          targetLabel: 'Pertanyaan Penaung',
+          title: `${r.docs.length} pertanyaan${status ? ` (${status})` : ''}`,
+        })
+        return new Response(csv, {
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': `attachment; filename="pertanyaan-penaung-${day}.csv"`,
+            'Cache-Control': 'no-store',
+          },
+        })
+      },
+    },
+  ],
   // The public form writes through server code (local API, overrideAccess), never through the REST API.
   access: {
     read: isEditorOrAbove,

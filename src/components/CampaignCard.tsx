@@ -1,5 +1,6 @@
 import type { Campaign } from '@/payload-types'
 import { img, srcSet } from '@/lib/format'
+import { CampaignProgress } from './CampaignProgress'
 
 export const campaignHref = (c: Pick<Campaign, 'slug' | 'id'>) => `/kempen/${encodeURIComponent(c.slug || String(c.id))}`
 
@@ -30,6 +31,7 @@ export function CampaignCard({ campaign: c, ended = false }: { campaign: Campaig
         <a href={href}>{c.title}</a>
       </h3>
       {c.summary ? <p className="kempen-sum">{c.summary}</p> : null}
+      {ended ? null : <CampaignProgress campaign={c} compact />}
       <p className="kempen-more">
         <a className="textlink" href={href}>
           Lihat kempen

@@ -1,7 +1,7 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { APIError, buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
@@ -19,6 +19,8 @@ import { Committee } from './collections/Committee'
 import { Enquiries } from './collections/Enquiries'
 import { Campaigns } from './collections/Campaigns'
 import { Pages } from './collections/Pages'
+import { ActivityLog } from './collections/ActivityLog'
+import { BclPayments } from './collections/BclPayments'
 
 import { SiteSettings } from './globals/SiteSettings'
 import { HomePage } from './globals/HomePage'
@@ -30,6 +32,8 @@ import { Transparency } from './globals/Transparency'
 import { AjkPage } from './globals/AjkPage'
 import { Navigation } from './globals/Navigation'
 import { globalDrafts } from './globals/shared'
+import { withActivityLog, withActivityLogGlobal } from './lib/activity'
+import { roleOf } from './access'
 import { COLLECTION_PATHS, GLOBAL_PATHS, LIVE_PREVIEW_BREAKPOINTS, previewURL, publicPath } from './lib/preview'
 
 /** Staff never need the "API" tab on edit screens. */
@@ -94,10 +98,44 @@ export default buildConfig({
     translations: { en: msOverrides },
   },
   // Collection order sets the nav group order: Halaman, Berita, Kempen, Pertanyaan, Senarai data, Tetapan (BUILD-NOTES §9).
-  collections: [Pages, News, Campaigns, Enquiries, Centres, Spending, Reports, Tiers, Committee, Media, Documents, Users].map(hideApiTab),
+  // Every collection/global is wrapped with the Log aktiviti hooks (src/lib/activity.ts, BUILD-NOTES §15).
+  collections: [Pages, News, Campaigns, BclPayments, Enquiries, Centres, Spending, Reports, Tiers, Committee, Media, Documents, Users, ActivityLog]
+    .map(hideApiTab)
+    .map(withActivityLog),
   globals: [HomePage, Stats, Programmes, Donation, Transparency, PenaungPage, AjkPage, SiteSettings, Navigation]
     .map(hideApiTab)
-    .map(withDrafts),
+    .map(withDrafts)
+    .map(withActivityLogGlobal),
+  // "Jadualkan terbit" (versions.drafts.schedulePublish on Berita, Kempen, Halaman) queues a job; this runs due jobs
+  // every minute inside the long-running Next.js server (RunCloud). Not for serverless hosting.
+  jobs: {
+    autoRun: [{ cron: '* * * * *', allQueues: true }],
+    // Needed for the Penulis guard below. Job volume here is tiny (a few scheduled publishes), so the cost is nil.
+    runHooks: true,
+    // Scripts (scripts/sync-schema.ts, seeds) set PAYLOAD_JOBS_AUTORUN=off so they never run jobs.
+    shouldAutoRun: () => process.env.PAYLOAD_JOBS_AUTORUN !== 'off',
+    jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
+      ...defaultJobsCollection,
+      hooks: {
+        ...defaultJobsCollection.hooks,
+        beforeChange: [
+          ...(defaultJobsCollection.hooks?.beforeChange ?? []),
+          // Penulis cannot publish, so they cannot schedule a publish either (the job would fail later, unseen).
+          async ({ data, operation, req }) => {
+            if (operation !== 'create' || data?.taskSlug !== 'schedulePublish') return data
+            const u = data?.input?.user as { relationTo?: string; value?: number | string } | undefined
+            if (u?.relationTo === 'users' && u.value !== undefined) {
+              const who = await req.payload.findByID({ collection: 'users', id: u.value, depth: 0, overrideAccess: true }).catch(() => null)
+              if (roleOf(who) === 'penulis') {
+                throw new APIError('Penulis tidak boleh menjadualkan terbit. Simpan sebagai draf; Editor atau Admin akan menerbitkannya.', 403, null, true)
+              }
+            }
+            return data
+          },
+        ],
+      },
+    }),
+  },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
