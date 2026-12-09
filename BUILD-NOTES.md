@@ -720,6 +720,12 @@ Rollback: restore `ar-rahmah.db.before-blocks-…` (or the scratch backup) and t
   but its payload format is not documented to us. The webhook still counts the BCL shape. **Any call it does not count is
   saved in Log aktiviti** (Tindakan "Webhook", raw body up to 4000 chars in "Medan diubah"), so after the first real or test
   call from BeriSalam we can see the shape and adapt `parsePaidWebhook`.
+- **BeriSalam payload (captured from its "Test webhook", 2026-12-09)** is now parsed by `parseBeriSalam` in
+  `src/lib/bcl-webhook.ts`: counted when `transaction.transaction_status === 'Successful'`; id = `transaction.transaction_id`
+  (e.g. `D-1234`); amount = sum of `donation[].donation_total` (else `transaction_amount`); time = `transaction_datetime`
+  (MYT); campaign = the campaign whose form link slug equals `form.form_code`. `module: 'Webhook_Test'` is never counted
+  (it lands in Log aktiviti). Copies in Log aktiviti hide `participant`, `custom_fields`, `manual_bank_transfer` and the key.
+- If one BeriSalam form is used by several campaigns, payments go to the first match; give each campaign its own form.
 
 ### 15.5 Schema sync on deploy (`pnpm schema:sync`, runs first in `pnpm build`)
 - Payload only pushes schema changes in dev mode. The server runs production, so `scripts/sync-schema.ts` does it

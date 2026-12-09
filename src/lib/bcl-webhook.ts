@@ -40,6 +40,8 @@ export type BclPaid = {
   formId: number | null
   formTitle: string | null
   formUrl: string | null
+  /** BeriSalam form slug (form.form_code), matched against the slug in the campaign's form link. */
+  formCode: string | null
 }
 
 const num = (v: unknown): number | null => {
@@ -62,6 +64,7 @@ function bclDate(v: unknown): string | null {
 export function parsePaidWebhook(body: unknown): BclPaid | null {
   if (!body || typeof body !== 'object') return null
   const b = body as Record<string, unknown>
+  if (b.transaction && typeof b.transaction === 'object') return parseBeriSalam(b)
   const data = (b.data && typeof b.data === 'object' ? b.data : b) as Record<string, unknown>
   const md = (data.main_data && typeof data.main_data === 'object' ? data.main_data : {}) as Record<string, unknown>
   const event = typeof b.event === 'string' ? b.event : ''
@@ -77,8 +80,52 @@ export function parsePaidWebhook(body: unknown): BclPaid | null {
     formId: num(data.formable_id ?? data.form_id),
     formTitle: typeof data.form_title === 'string' ? data.form_title.slice(0, 200) : null,
     formUrl: typeof data.form_url === 'string' && data.form_url ? data.form_url.slice(0, 500) : null,
+    formCode: null,
   }
 }
+
+/** "YYYY-MM-DD HH:MM:SS" in Malaysia time → ISO, or null. */
+function isoMyt(v: unknown): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(v ?? '').trim())
+  if (!m) return null
+  const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] ?? '00'}+08:00`)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}
+
+/**
+ * BeriSalam (console.berisalam.com) webhook, seen 2026-12-09:
+ *   { module, tenant, form: { form_code, form_title },
+ *     transaction: { transaction_id 'D-1234', transaction_status 'Successful', transaction_amount, transaction_datetime
+ *                    'YYYY-MM-DD HH:MM:SS' MYT, transaction_payment_gateway_fees, … },
+ *     donation: [{ donation_campaign, donation_package, donation_quantity, donation_amount, donation_total }],
+ *     participant: {…}, custom_fields: [...], fpx: {…}, receipt: {…} }
+ * The "Test webhook" button sends module 'Webhook_Test'; those are never counted.
+ * Amount: the sum of donation_total (the donation itself), else transaction_amount.
+ */
+function parseBeriSalam(b: Record<string, unknown>): BclPaid | null {
+  if (/test/i.test(String(b.module ?? ''))) return null
+  const t = b.transaction as Record<string, unknown>
+  if (String(t.transaction_status ?? '').trim().toLowerCase() !== 'successful') return null
+  const recordId = String(t.transaction_id ?? '').trim()
+  const lines = Array.isArray(b.donation) ? (b.donation as Record<string, unknown>[]) : []
+  const fromLines = lines.reduce((sum, l) => sum + (num(l?.donation_total) ?? 0), 0)
+  const amount = fromLines > 0 ? fromLines : num(t.transaction_amount)
+  if (!recordId || recordId === '0' || amount === null || amount <= 0) return null
+  const form = (b.form && typeof b.form === 'object' ? b.form : {}) as Record<string, unknown>
+  const code = typeof form.form_code === 'string' ? form.form_code.trim().toLowerCase() : ''
+  return {
+    recordId: recordId.slice(0, 100),
+    amount: Math.round(amount * 100) / 100,
+    paidAt: isoMyt(t.transaction_datetime) ?? isoMyt(t.transaction_created_at),
+    formId: null,
+    formTitle: typeof form.form_title === 'string' ? form.form_title.slice(0, 200) : null,
+    formUrl: null,
+    formCode: code ? code.slice(0, 200) : null,
+  }
+}
+
+/** The form slug in a campaign's form link (…/form/<slug>), lower case. */
+const slugOf = (input: string | null | undefined) => parseBcl(input)?.form.split('/').pop()?.toLowerCase() ?? null
 
 type CampaignRef = { id: number; bcl_url?: string | null; funding?: { bcl_form_id?: number | null } | null }
 
@@ -92,6 +139,10 @@ export function matchCampaign(p: BclPaid, campaigns: CampaignRef[]): number | nu
   if (form) {
     const byUrl = campaigns.find((c) => parseBcl(c.bcl_url)?.form === form)
     if (byUrl) return byUrl.id
+  }
+  if (p.formCode) {
+    const byCode = campaigns.find((c) => slugOf(c.bcl_url) === p.formCode)
+    if (byCode) return byCode.id
   }
   return null
 }

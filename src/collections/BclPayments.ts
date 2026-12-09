@@ -33,6 +33,18 @@ function parseBody(text: string): unknown {
  * A webhook call we did not count (another event, unpaid, or a shape we do not know yet, e.g. BeriSalam's).
  * Keep a copy in Log aktiviti so Super Admin/Admin can see exactly what was sent and the parser can be adapted.
  */
+/** Hide donor details and the webhook key before keeping a copy. */
+function redact(text: string): string {
+  if (!text) return '(kosong)'
+  try {
+    const b = JSON.parse(text) as Record<string, unknown>
+    for (const k of ['participant', 'custom_fields', 'manual_bank_transfer']) if (k in b) b[k] = '[disembunyikan]'
+    return JSON.stringify(b).replace(/key=[A-Za-z0-9]+/g, 'key=***')
+  } catch {
+    return text.replace(/key=[A-Za-z0-9]+/g, 'key=***')
+  }
+}
+
 async function recordIgnored(req: PayloadRequest, text: string): Promise<void> {
   try {
     await req.payload.create({
@@ -45,7 +57,7 @@ async function recordIgnored(req: PayloadRequest, text: string): Promise<void> {
         target_label: 'Sumbangan dalam talian',
         target_slug: 'bcl-payments',
         title: 'Webhook diterima tetapi tidak dikira',
-        changed: (text || '(kosong)').slice(0, 4000),
+        changed: redact(text).slice(0, 4000),
         count: 1,
       },
     })
