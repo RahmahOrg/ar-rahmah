@@ -73,7 +73,7 @@ export function BclEmbed({ embedUrl, formUrl, title }: { embedUrl: string; formU
       ) : null}
       {state === 'slow' ? (
         <div className="bcl-embed__fallback" role="status">
-          <p>Borang tidak dapat dipaparkan di sini. Anda masih boleh menyumbang melalui halaman borang BCL.</p>
+          <p>Borang tidak dapat dipaparkan di sini. Anda masih boleh menyumbang melalui halaman borang BeriSalam.</p>
           <a className="btn btn-gold" href={formUrl} target="_blank" rel="noopener">
             Buka borang sumbangan
           </a>
@@ -81,7 +81,7 @@ export function BclEmbed({ embedUrl, formUrl, title }: { embedUrl: string; formU
       ) : null}
       <noscript>
         <div className="bcl-embed__fallback">
-          <p>Borang sumbangan memerlukan JavaScript. Buka borang di halaman BCL:</p>
+          <p>Borang sumbangan memerlukan JavaScript. Buka borang di halaman BeriSalam:</p>
           <a className="btn btn-gold" href={formUrl}>
             Buka borang sumbangan
           </a>

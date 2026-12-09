@@ -31,6 +31,7 @@ export const ACTIVITY_ACTIONS = [
   { label: 'Padam', value: 'delete' },
   { label: 'Log masuk', value: 'login' },
   { label: 'Muat turun', value: 'export' },
+  { label: 'Webhook', value: 'webhook' },
 ] as const
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number]['value']
 

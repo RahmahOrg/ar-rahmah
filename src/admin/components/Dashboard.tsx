@@ -59,7 +59,7 @@ const ALL_GROUPS: Group[] = [
   },
   {
     title: 'Kempen',
-    text: 'Kempen sumbangan dengan borang BCL sendiri. Kempen yang ditanda "Papar di laman utama" keluar di bahagian Kempen semasa.',
+    text: 'Kempen sumbangan dengan borang BeriSalam sendiri. Kempen yang ditanda "Papar di laman utama" keluar di bahagian Kempen semasa.',
     links: [
       { label: 'Semua kempen', href: '/admin/collections/campaigns' },
       { label: 'Tambah kempen', href: '/admin/collections/campaigns/create' },
@@ -174,7 +174,7 @@ export async function Dashboard(props: AdminViewServerProps) {
       ]
     : [
         { label: 'Tulis berita baharu', sub: 'Berita & aktiviti', href: '/admin/collections/news/create', primary: true },
-        { label: 'Tambah kempen', sub: 'Kempen sumbangan + borang BCL', href: '/admin/collections/campaigns/create' },
+        { label: 'Tambah kempen', sub: 'Kempen sumbangan + borang BeriSalam', href: '/admin/collections/campaigns/create' },
         { label: 'Lihat pertanyaan penaung', sub: 'Dari borang Penaung Dakwah', href: '/admin/collections/enquiries' },
         { label: 'Sunting laman utama', sub: 'Statistik, teks dan susunan bahagian', href: hrefOf({ label: '', page: 'home', href: '/admin/collections/pages' })! },
         { label: 'Lihat laman web', sub: 'Buka di tab baharu', href: '/', external: true },

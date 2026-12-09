@@ -145,7 +145,7 @@ export default async function KempenPage({ params }: Props) {
                 {bcl ? (
                   <>
                     <p className="lead">Isi borang dan bayar terus di halaman ini. Resit dihantar ke e-mel anda.</p>
-                    <p className="fine">Pembayaran diproses dengan selamat oleh BCL (Bayarcash): FPX, kad dan e-dompet.</p>
+                    <p className="fine">Pembayaran diproses dengan selamat oleh BeriSalam.</p>
                   </>
                 ) : (
                   <p className="lead">Borang sumbangan dalam talian untuk kempen ini sedang disediakan.</p>

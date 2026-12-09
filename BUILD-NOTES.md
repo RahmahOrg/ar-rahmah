@@ -709,6 +709,18 @@ Rollback: restore `ar-rahmah.db.before-blocks-…` (or the scratch backup) and t
   - Amounts are rounded down to whole ringgit.
   - The `%` is floored and capped at 100.
 
+### 15.4a The client's forms are on BeriSalam, not bcl.my (2026-12-09)
+- The client uses **BeriSalam** (console.berisalam.com) with its own domain `arrahmahmalaysia.org`, e.g. form
+  `https://arrahmahmalaysia.org/form/ar-rahmah-malaysia`. Embed code: `<div id="idse-form" data-url="…/embed/form/<slug>">`
+  + `/js/idse-encrypted-embed.js`. `parseBcl` reads the data-url, and `BclEmbed` already bridges the `idse-*` messages,
+  so pasting the BeriSalam embed code into the campaign works unchanged (tested locally: form draws, iframe auto-sizes).
+- All admin and site wording now says BeriSalam ("Sumbangan dalam talian"). Internal names (`bcl_url`, `bcl-payments`,
+  `/api/bcl-payments/webhook`) are unchanged so no schema change.
+- BeriSalam has per-form webhook settings (`donations/forms/webhook/{form}/edit`, plus Tools › Test webhook / Webhook logs),
+  but its payload format is not documented to us. The webhook still counts the BCL shape. **Any call it does not count is
+  saved in Log aktiviti** (Tindakan "Webhook", raw body up to 4000 chars in "Medan diubah"), so after the first real or test
+  call from BeriSalam we can see the shape and adapt `parsePaidWebhook`.
+
 ### 15.5 Schema sync on deploy (`pnpm schema:sync`, runs first in `pnpm build`)
 - Payload only pushes schema changes in dev mode. The server runs production, so `scripts/sync-schema.ts` does it
   before every build.

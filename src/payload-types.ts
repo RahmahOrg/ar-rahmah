@@ -546,7 +546,7 @@ export interface Media {
   };
 }
 /**
- * Kempen sumbangan. Setiap kempen ada halaman sendiri (/kempen/nama-kempen) dengan borang BCL. Tarik ikon ⋮⋮ untuk menyusun turutan; tiga teratas yang aktif dipapar dahulu.
+ * Kempen sumbangan. Setiap kempen ada halaman sendiri (/kempen/nama-kempen) dengan borang BeriSalam. Tarik ikon ⋮⋮ untuk menyusun turutan; tiga teratas yang aktif dipapar dahulu.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "campaigns".
@@ -608,21 +608,21 @@ export interface Campaign {
     [k: string]: unknown;
   } | null;
   /**
-   * Di BCL: Payments › Forms › Edit pada borang › Embed Code (paling bawah) › Copy, kemudian tampal di sini. Boleh juga tampal pautan biasa borang (https://nama-anda.bcl.my/form/nama-borang). Sistem menukarnya kepada pautan embed secara automatik. Biarkan kosong jika borang belum siap.
+   * Di BeriSalam: buka borang › Embed Code › Copy, kemudian tampal di sini. Boleh juga tampal Direct Link borang (https://arrahmahmalaysia.org/form/nama-borang). Sistem menukarnya kepada pautan embed secara automatik. Biarkan kosong jika borang belum siap.
    */
   bcl_url?: string | null;
   /**
-   * Pilihan. Isi sasaran untuk papar bar kemajuan "RM x terkumpul" di halaman dan kad kempen. Bayaran BCL dikira automatik.
+   * Pilihan. Isi sasaran untuk papar bar kemajuan "RM x terkumpul" di halaman dan kad kempen. Bayaran dalam talian (BeriSalam) dikira automatik.
    */
   funding?: {
     target?: number | null;
     /**
-     * Tunai, pindahan bank, atau kutipan sebelum webhook BCL disambung.
+     * Tunai, pindahan bank, atau kutipan sebelum webhook BeriSalam disambung.
      */
     offline?: number | null;
     show_progress?: boolean | null;
     /**
-     * Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan BCL › ID borang BCL).
+     * Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan dalam talian › ID borang BeriSalam).
      */
     bcl_form_id?: number | null;
   };
@@ -1245,7 +1245,7 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Bayaran berjaya dari borang BCL, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.
+ * Bayaran berjaya dari borang BeriSalam, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bcl-payments".
@@ -1461,7 +1461,7 @@ export interface ActivityLog {
   id: number;
   actor?: (number | null) | User;
   actor_label?: string | null;
-  action?: ('create' | 'draft' | 'publish' | 'update' | 'delete' | 'login' | 'export') | null;
+  action?: ('create' | 'draft' | 'publish' | 'update' | 'delete' | 'login' | 'export' | 'webhook') | null;
   target_label?: string | null;
   title?: string | null;
   changed?: string | null;

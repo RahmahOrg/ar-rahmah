@@ -43,7 +43,7 @@ export function FundingStatus() {
         </div>
       ) : null}
       <p className="ar-funding__meta">
-        BCL: {rm(bcl)} daripada {s?.count ?? 0} bayaran · Kutipan lain: {rm(offline)}
+        Dalam talian: {rm(bcl)} daripada {s?.count ?? 0} bayaran · Kutipan lain: {rm(offline)}
         {id ? (
           <>
             {' · '}
@@ -53,11 +53,11 @@ export function FundingStatus() {
       </p>
       {s?.webhookUrl ? (
         <details className="ar-funding__hook">
-          <summary>Sambung borang BCL (webhook)</summary>
+          <summary>Sambung borang BeriSalam (webhook)</summary>
           <ol>
-            <li>Di BCL: Forms › Edit pada borang kempen ini › Advanced › Webhook Settings.</li>
+            <li>Di BeriSalam (console.berisalam.com): buka borang kempen ini › tetapan Webhook.</li>
             <li>Tampal pautan di bawah sebagai Webhook URL, kemudian simpan.</li>
-            <li>Setiap bayaran berjaya selepas itu akan masuk ke Sumbangan BCL dan dikira di sini.</li>
+            <li>Setiap bayaran berjaya selepas itu akan masuk ke Sumbangan dalam talian dan dikira di sini.</li>
           </ol>
           <div className="ar-funding__url">
             <code>{s.webhookUrl}</code>
@@ -71,7 +71,7 @@ export function FundingStatus() {
               {copied ? 'Disalin' : 'Salin'}
             </button>
           </div>
-          <p className="ar-funding__meta">Pautan ini rahsia. Jangan kongsi di luar BCL. Kutipan sebelum webhook disambung: isi di &ldquo;Kutipan lain&rdquo;.</p>
+          <p className="ar-funding__meta">Pautan ini rahsia. Jangan kongsi di luar BeriSalam. Kutipan sebelum webhook disambung: isi di &ldquo;Kutipan lain&rdquo;.</p>
         </details>
       ) : null}
     </div>

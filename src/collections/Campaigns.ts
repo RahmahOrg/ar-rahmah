@@ -18,7 +18,7 @@ export const Campaigns: CollectionConfig = {
     listSearchableFields: ['title', 'summary'],
     hidden: hideFromPenulis,
     description:
-      'Kempen sumbangan. Setiap kempen ada halaman sendiri (/kempen/nama-kempen) dengan borang BCL. Tarik ikon ⋮⋮ untuk menyusun turutan; tiga teratas yang aktif dipapar dahulu.',
+      'Kempen sumbangan. Setiap kempen ada halaman sendiri (/kempen/nama-kempen) dengan borang BeriSalam. Tarik ikon ⋮⋮ untuk menyusun turutan; tiga teratas yang aktif dipapar dahulu.',
     preview: (doc) => {
       const p = publicPath({ collection: 'campaigns', data: doc })
       return p ? previewURL(p) : null
@@ -115,11 +115,11 @@ export const Campaigns: CollectionConfig = {
     {
       name: 'bcl_url',
       type: 'text',
-      label: 'Pautan borang BCL',
+      label: 'Borang BeriSalam',
       admin: {
         description:
-          'Di BCL: Payments › Forms › Edit pada borang › Embed Code (paling bawah) › Copy, kemudian tampal di sini. Boleh juga tampal pautan biasa borang (https://nama-anda.bcl.my/form/nama-borang). Sistem menukarnya kepada pautan embed secara automatik. Biarkan kosong jika borang belum siap.',
-        placeholder: 'https://nama-anda.bcl.my/form/nama-borang',
+          'Di BeriSalam: buka borang › Embed Code › Copy, kemudian tampal di sini. Boleh juga tampal Direct Link borang (https://arrahmahmalaysia.org/form/nama-borang). Sistem menukarnya kepada pautan embed secara automatik. Biarkan kosong jika borang belum siap.',
+        placeholder: 'https://arrahmahmalaysia.org/form/nama-borang',
       },
       hooks: {
         // Store the normalised embed link (…/embed/form/<slug>). Anything unparseable is kept so validation can explain.
@@ -137,7 +137,7 @@ export const Campaigns: CollectionConfig = {
       label: 'Kutipan dana',
       admin: {
         description:
-          'Pilihan. Isi sasaran untuk papar bar kemajuan "RM x terkumpul" di halaman dan kad kempen. Bayaran BCL dikira automatik.',
+          'Pilihan. Isi sasaran untuk papar bar kemajuan "RM x terkumpul" di halaman dan kad kempen. Bayaran dalam talian (BeriSalam) dikira automatik.',
       },
       fields: [
         {
@@ -149,7 +149,7 @@ export const Campaigns: CollectionConfig = {
               type: 'number',
               label: 'Kutipan lain (RM)',
               min: 0,
-              admin: { width: '50%', description: 'Tunai, pindahan bank, atau kutipan sebelum webhook BCL disambung.' },
+              admin: { width: '50%', description: 'Tunai, pindahan bank, atau kutipan sebelum webhook BeriSalam disambung.' },
             },
           ],
         },
@@ -157,9 +157,9 @@ export const Campaigns: CollectionConfig = {
         {
           name: 'bcl_form_id',
           type: 'number',
-          label: 'ID borang BCL',
+          label: 'ID borang BeriSalam',
           admin: {
-            description: 'Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan BCL › ID borang BCL).',
+            description: 'Pilihan. Hanya perlu jika bayaran tidak dipadankan dengan kempen ini secara automatik (lihat Sumbangan dalam talian › ID borang BeriSalam).',
           },
         },
         {

@@ -37,4 +37,4 @@ export const bclEmbedUrl = (input: string | null | undefined) => parseBcl(input)
 export const bclFormUrl = (input: string | null | undefined) => parseBcl(input)?.form ?? null
 
 export const BCL_INVALID =
-  'Pautan BCL tidak sah. Tampal pautan borang seperti https://nama-anda.bcl.my/form/nama-borang, atau kod embed dari BCL.'
+  'Pautan borang tidak sah. Tampal kod embed dari BeriSalam, atau pautan borang seperti https://arrahmahmalaysia.org/form/nama-borang.'
