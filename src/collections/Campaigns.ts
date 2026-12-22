@@ -104,6 +104,13 @@ export const Campaigns: CollectionConfig = {
       admin: { hidden: true },
     },
     {
+      // What the BeriSalam sync copied last (description hash, picture link, end date), so a field the admin
+      // cleared on purpose is not filled again with the same content. See src/lib/berisalam-content.ts.
+      name: 'berisalam_src',
+      type: 'json',
+      admin: { hidden: true },
+    },
+    {
       name: 'end_date',
       type: 'date',
       label: 'Tarikh tutup',

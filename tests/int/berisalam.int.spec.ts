@@ -1,8 +1,16 @@
 // @vitest-environment node
 import type { Payload } from 'payload'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { formCodeOf, linkForms, toBeriSalamForms } from '@/lib/berisalam'
+import { richTextIsEmpty } from '@/lib/berisalam-content'
 import { syncBeriSalamCampaigns } from '@/lib/berisalam-sync'
+import configPromise from '@/payload.config'
+
+/** The real (sanitized) config: the HTML -> rich text converter needs the editor setup from it. */
+let config: unknown
+beforeAll(async () => {
+  config = await configPromise
+})
 
 const HOST = 'https://arrahmahmalaysia.org'
 const apiForm = (code: string, extra: Record<string, unknown> = {}) => ({
@@ -16,26 +24,49 @@ const apiForm = (code: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
-/** Answer BeriSalam calls with these forms (or fail when null). */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+const IMG = 'https://cdn.berisalam.com/forms/gambar-kempen.png'
+
+/** Answer BeriSalam calls with these forms (or fail when null). Picture links answer with a tiny PNG. */
 function mockBeriSalam(forms: unknown[] | null) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => {
+    vi.fn(async (url: string | URL) => {
+      if (String(url).endsWith('.png')) return new Response(PNG, { status: 200, headers: { 'content-type': 'image/png' } })
       if (forms === null) throw new Error('down')
       return new Response(JSON.stringify({ id: 'pertubuhan_arrahmah_malaysia', name: 'AR-RAHMAH', campaigns: forms }), { status: 200 })
     }),
   )
 }
 
-type Row = { id: number; title: string; bcl_url: string | null; status: string; berisalam_closed?: boolean; _status: string }
+type Row = {
+  id: number
+  title: string
+  bcl_url: string | null
+  status: string
+  berisalam_closed?: boolean
+  _status: string
+  summary?: string | null
+  body?: unknown
+  cover?: unknown
+  end_date?: string | null
+  berisalam_src?: unknown
+}
 
-/** Just enough of Payload for the sync: find, create, update. */
+/** Just enough of Payload for the sync: find, create (campaigns and media), update. */
 function fakePayload(rows: Row[]) {
   const created: Record<string, unknown>[] = []
+  type File = { name: string; mimetype: string; size: number }
+  const media: Array<{ data: Record<string, unknown>; file?: File }> = []
   const updated: Array<{ id: number; data: Record<string, unknown>; draft?: boolean }> = []
   const payload = {
+    config,
     find: async () => ({ docs: rows }),
-    create: async ({ data }: { data: Record<string, unknown> }) => {
+    create: async ({ collection, data, file }: { collection: string; data: Record<string, unknown>; file?: File }) => {
+      if (collection === 'media') {
+        media.push({ data, file })
+        return { id: 500 + media.length }
+      }
       created.push(data)
       return { id: 99, ...data }
     },
@@ -43,9 +74,9 @@ function fakePayload(rows: Row[]) {
       updated.push({ id: a.id, data: a.data, draft: a.draft })
       return { id: a.id }
     },
-    logger: { info: () => {} },
+    logger: { info: () => {}, warn: () => {} },
   } as unknown as Payload
-  return { payload, created, updated }
+  return { payload, created, updated, media }
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -81,7 +112,7 @@ describe('BeriSalam sync', () => {
     mockBeriSalam([apiForm('baru')])
     const { payload, created } = fakePayload([])
     const r = await syncBeriSalamCampaigns(payload)
-    expect(r).toEqual({ ok: true, created: ['Borang baru'], closed: [], reopened: [] })
+    expect(r).toEqual({ ok: true, created: ['Borang baru'], closed: [], reopened: [], updated: [] })
     expect(created[0]).toMatchObject({ title: 'Borang baru', status: 'Aktif', bcl_url: `${HOST}/embed/form/baru`, _status: 'published' })
   })
 
@@ -102,7 +133,7 @@ describe('BeriSalam sync', () => {
     mockBeriSalam([apiForm('lama')])
     const second = fakePayload([{ ...row, status: 'Tamat', berisalam_closed: true }])
     expect(await syncBeriSalamCampaigns(second.payload)).toMatchObject({ reopened: ['Lama'] })
-    expect(second.updated[0].data).toEqual({ status: 'Aktif', berisalam_closed: false })
+    expect(second.updated[0].data).toMatchObject({ status: 'Aktif', berisalam_closed: false })
   })
 
   it('does not reopen a campaign that staff ended by hand', async () => {
@@ -127,6 +158,98 @@ describe('BeriSalam sync', () => {
     const r = await syncBeriSalamCampaigns(payload)
     expect(r.ok).toBe(false)
     expect([created, updated]).toEqual([[], []])
+  })
+})
+
+describe('BeriSalam content', () => {
+  const html = '<p>Bantu <strong>anak mualaf</strong> di Utara Thailand.</p><ul><li>Makanan</li><li>Buku</li></ul>'
+  const withContent = (extra: Record<string, unknown> = {}) =>
+    apiForm('isi', {
+      descriptions: html,
+      thumbnail: IMG,
+      campaigns: { data: [{ name: 'A', end_date: '2027-03-31' }, { name: 'B', end_date: '2027-01-15' }] },
+      ...extra,
+    })
+  const row = (extra: Partial<Row> = {}): Row => ({
+    id: 8,
+    title: 'Isi',
+    bcl_url: `${HOST}/embed/form/isi`,
+    status: 'Aktif',
+    _status: 'published',
+    ...extra,
+  })
+
+  it('reads the description, picture and last end date from the API', () => {
+    const [f] = toBeriSalamForms({ campaigns: [withContent()] })
+    expect(f).toMatchObject({ descriptionHtml: html, image: IMG, endDate: '2027-03-31' })
+    const [open] = toBeriSalamForms({
+      campaigns: [withContent({ thumbnail: 'http://not-https/x.png', campaigns: { data: [{ end_date: '2027-03-31' }, { end_date: null }] } })],
+    })
+    expect([open.image, open.endDate]).toEqual(['', null])
+  })
+
+  it('gives a new campaign the summary, story, picture and end date', async () => {
+    mockBeriSalam([withContent()])
+    const { payload, created, media } = fakePayload([])
+    await syncBeriSalamCampaigns(payload)
+    const c = created[0]
+    expect(c).toMatchObject({ summary: 'Bantu anak mualaf di Utara Thailand.', cover: 501 })
+    expect(richTextIsEmpty(c.body)).toBe(false)
+    expect(JSON.stringify(c.body)).toContain('anak mualaf')
+    expect(JSON.stringify(c.body)).toContain('"listType":"bullet"')
+    expect(new Date(c.end_date as string).toISOString()).toBe('2027-03-31T04:00:00.000Z') // midday in Malaysia
+    expect(media[0].file).toMatchObject({ mimetype: 'image/png', name: 'berisalam-gambar-kempen.png' })
+    expect(media[0].data).toEqual({ alt: 'Borang isi' })
+  })
+
+  it('fills only the empty fields of an existing campaign', async () => {
+    mockBeriSalam([withContent()])
+    const story = { root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: 'Tulisan admin' }] }] } }
+    const { payload, updated, media } = fakePayload([row({ summary: 'Ringkasan admin', body: story, cover: 12 })])
+    const r = await syncBeriSalamCampaigns(payload)
+    expect(r).toMatchObject({ updated: ['Isi'] })
+    const data = updated[0].data
+    expect(Object.keys(data).sort()).toEqual(['berisalam_src', 'end_date'])
+    expect(media).toEqual([])
+  })
+
+  it('does not refill a field the admin cleared, until BeriSalam has new content', async () => {
+    mockBeriSalam([withContent()])
+    const first = fakePayload([row()])
+    await syncBeriSalamCampaigns(first.payload)
+    const src = first.updated[0].data.berisalam_src
+    expect(first.updated[0].data).toMatchObject({ cover: 501, summary: expect.any(String) })
+
+    // Admin removed the summary, story and picture. Same BeriSalam content: nothing is filled again.
+    const again = fakePayload([row({ berisalam_src: src, end_date: '2027-03-31T04:00:00.000Z' })])
+    expect(await syncBeriSalamCampaigns(again.payload)).toMatchObject({ updated: [] })
+    expect(again.updated).toEqual([])
+
+    // New description in BeriSalam: the empty fields are filled with it.
+    mockBeriSalam([withContent({ descriptions: '<p>Teks baharu</p>' })])
+    const changed = fakePayload([row({ berisalam_src: src, end_date: '2027-03-31T04:00:00.000Z' })])
+    await syncBeriSalamCampaigns(changed.payload)
+    expect(changed.updated[0].data).toMatchObject({ summary: 'Teks baharu' })
+    expect(changed.updated[0].data.cover).toBeUndefined()
+  })
+
+  it('follows the end date, but never clears a date the admin set by hand', async () => {
+    const open = withContent({ campaigns: { data: [{ end_date: null }] } })
+    mockBeriSalam([open])
+    const fromBeriSalam = fakePayload([row({ end_date: '2027-03-31T04:00:00.000Z', berisalam_src: { end: '2027-03-31' } })])
+    await syncBeriSalamCampaigns(fromBeriSalam.payload)
+    expect(fromBeriSalam.updated[0].data).toMatchObject({ end_date: null })
+
+    const byHand = fakePayload([row({ end_date: '2027-06-30T04:00:00.000Z' })])
+    await syncBeriSalamCampaigns(byHand.payload)
+    expect(byHand.updated[0]?.data.end_date).toBeUndefined()
+  })
+
+  it('leaves a campaign that staff ended by hand untouched', async () => {
+    mockBeriSalam([withContent()])
+    const { payload, updated } = fakePayload([row({ status: 'Tamat' })])
+    await syncBeriSalamCampaigns(payload)
+    expect(updated).toEqual([])
   })
 })
 

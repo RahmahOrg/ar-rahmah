@@ -129,7 +129,7 @@ export default buildConfig({
         handler: async ({ req }) => {
           const r = await syncBeriSalamCampaigns(req.payload)
           const summary = r.ok
-            ? `baharu ${r.created.length}, tamat ${r.closed.length}, dibuka semula ${r.reopened.length}`
+            ? `baharu ${r.created.length}, dikemas kini ${r.updated.length}, tamat ${r.closed.length}, dibuka semula ${r.reopened.length}`
             : r.error
           return { output: { ok: r.ok, summary } }
         },

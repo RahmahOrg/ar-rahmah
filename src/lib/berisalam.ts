@@ -26,8 +26,14 @@ export type BeriSalamForm = {
   target: number
   /** Successful payments in BeriSalam (RM). */
   raised: number
-  /** The form's description as plain text (max 300 characters), or ''. */
+  /** The first paragraph of the form's description as plain text (max 300 characters), or ''. */
   description: string
+  /** The form's description as BeriSalam stores it (HTML), or ''. Becomes the campaign story. */
+  descriptionHtml: string
+  /** The form's picture (https link), or ''. */
+  image: string
+  /** Last day of the form (YYYY-MM-DD) when every BeriSalam campaign in it has an end date, else null. */
+  endDate: string | null
 }
 
 export type BeriSalamList = { ok: true; organisation: string; forms: BeriSalamForm[] } | { ok: false; error: string }
@@ -42,6 +48,36 @@ const plain = (v: unknown) => {
     .replace(/\s+/g, ' ')
     .trim()
   return t.length > 300 ? `${t.slice(0, 297).trimEnd()}...` : t
+}
+
+const httpsUrl = (v: unknown) => {
+  if (typeof v !== 'string' || !v.trim()) return ''
+  try {
+    const u = new URL(v.trim())
+    return u.protocol === 'https:' ? u.toString() : ''
+  } catch {
+    return ''
+  }
+}
+
+/** The form ends when all of its BeriSalam campaigns have an end date: the latest one. Open-ended -> null. */
+const endDateOf = (v: unknown): string | null => {
+  const list = (v as { data?: unknown })?.data ?? v
+  if (!Array.isArray(list) || !list.length) return null
+  let last: string | null = null
+  for (const c of list as Array<Record<string, unknown>>) {
+    const d = typeof c.end_date === 'string' ? c.end_date.slice(0, 10) : ''
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null
+    if (!last || d > last) last = d
+  }
+  return last
+}
+
+/** The first paragraph of the description (the summary is one or two sentences), or all of it. */
+const firstParagraph = (v: unknown) => {
+  if (typeof v !== 'string') return v
+  const m = v.match(/<p[^>]*>([\s\S]*?)<\/p>/i)
+  return m && plain(m[1]) ? m[1] : v
 }
 
 const num = (v: unknown) => {
@@ -65,7 +101,10 @@ export function toBeriSalamForms(json: unknown): BeriSalamForm[] {
       embed: links.embed,
       target: num(r.targeted_amount),
       raised: num(r.transactions_sum),
-      description: plain(r.descriptions),
+      description: plain(firstParagraph(r.descriptions)),
+      descriptionHtml: typeof r.descriptions === 'string' ? r.descriptions.trim() : '',
+      image: httpsUrl(r.thumbnail),
+      endDate: endDateOf(r.campaigns),
     })
   }
   return out

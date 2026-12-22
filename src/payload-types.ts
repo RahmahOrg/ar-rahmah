@@ -571,6 +571,15 @@ export interface Campaign {
    */
   status: 'Aktif' | 'Tamat';
   berisalam_closed?: boolean | null;
+  berisalam_src?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * Pilihan. Selepas tarikh ini kempen dianggap tamat secara automatik.
    */
@@ -2297,6 +2306,7 @@ export interface CampaignsSelect<T extends boolean = true> {
   slug?: T;
   status?: T;
   berisalam_closed?: T;
+  berisalam_src?: T;
   end_date?: T;
   show_on_home?: T;
   summary?: T;

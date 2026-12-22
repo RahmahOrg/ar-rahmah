@@ -6,18 +6,20 @@
  *   come live from BeriSalam, see getCampaignProgress);
  * - an active campaign whose form is no longer active in BeriSalam is set to "Tamat" (and marked
  *   berisalam_closed, so it opens again by itself if the form is switched back on);
+ * - the form's description, picture and end date fill the campaign's empty fields (src/lib/berisalam-content.ts);
  * - nothing is changed when BeriSalam cannot be reached.
  * Campaigns that point at another host's form (pasted by hand) are left alone.
  */
 import type { Payload } from 'payload'
 import { parseBcl } from './bcl'
 import { fetchBeriSalamForms, formCodeOf } from './berisalam'
+import { contentFor, type ContentRow } from './berisalam-content'
 
 export type SyncResult =
-  | { ok: true; created: string[]; closed: string[]; reopened: string[] }
+  | { ok: true; created: string[]; closed: string[]; reopened: string[]; updated: string[] }
   | { ok: false; error: string }
 
-type Row = {
+type Row = ContentRow & {
   id: number
   title?: string | null
   bcl_url?: string | null
@@ -55,13 +57,30 @@ async function doSync(payload: Payload): Promise<SyncResult> {
     depth: 0,
     pagination: false,
     overrideAccess: true,
-    select: { title: true, bcl_url: true, status: true, berisalam_closed: true, _status: true },
+    select: {
+      title: true,
+      bcl_url: true,
+      status: true,
+      berisalam_closed: true,
+      _status: true,
+      summary: true,
+      body: true,
+      cover: true,
+      end_date: true,
+      berisalam_src: true,
+    },
   })
   const rows = found.docs as unknown as Row[]
 
   const hosts = new Set([...ORG_HOSTS, ...list.forms.map((f) => new URL(f.url).host.toLowerCase())])
   const active = new Map(list.forms.map((f) => [f.code.toLowerCase(), f]))
-  const result = { ok: true as const, created: [] as string[], closed: [] as string[], reopened: [] as string[] }
+  const result = {
+    ok: true as const,
+    created: [] as string[],
+    closed: [] as string[],
+    reopened: [] as string[],
+    updated: [] as string[],
+  }
   const context = { berisalamSync: true }
 
   // Write a change to a campaign the same way the editor would see it: drafts stay drafts.
@@ -80,8 +99,8 @@ async function doSync(payload: Payload): Promise<SyncResult> {
         title: form.title,
         status: 'Aktif',
         bcl_url: form.embed,
-        summary: form.description || undefined,
         funding: { show_progress: true },
+        ...(await contentFor(payload, {}, form)),
         _status: 'published',
       },
     })
@@ -99,13 +118,21 @@ async function doSync(payload: Payload): Promise<SyncResult> {
       result.closed.push(r.title || `Kempen ${r.id}`)
     }
     // 3. Form switched back on -> reopen, but only campaigns that this sync closed.
-    if (isActive && r.status === 'Tamat' && r.berisalam_closed) {
-      await update(r, { status: 'Aktif', berisalam_closed: false })
+    const reopen = isActive && r.status === 'Tamat' && r.berisalam_closed
+    // 4. Description, picture and end date into the campaign's empty fields (one save with the reopen).
+    // Only campaigns that are running (or reopening): one ended by hand is left exactly as staff left it.
+    const content = isActive && (r.status === 'Aktif' || reopen) ? await contentFor(payload, r, active.get(code)!) : {}
+    if (reopen) {
+      await update(r, { status: 'Aktif', berisalam_closed: false, ...content })
       result.reopened.push(r.title || `Kempen ${r.id}`)
+    } else if (Object.keys(content).length) {
+      await update(r, content)
+      // Only "berisalam_src" changed: bookkeeping, not worth reporting.
+      if (Object.keys(content).some((k) => k !== 'berisalam_src')) result.updated.push(r.title || `Kempen ${r.id}`)
     }
   }
 
-  if (result.created.length || result.closed.length || result.reopened.length) {
+  if (result.created.length || result.closed.length || result.reopened.length || result.updated.length) {
     payload.logger.info({ msg: 'BeriSalam sync', ...result })
   }
   return result

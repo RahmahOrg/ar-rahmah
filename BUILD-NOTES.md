@@ -776,3 +776,23 @@ The client wants to create forms in BeriSalam only, with no link or webhook to p
 - The drawer has a fixed "MENU" top bar with a 44px close button. "Papan pemuka" and "Lihat laman web" sit side by side, groups are split by thin lines, and every row is at least 44px tall.
 - The page you are on is a gold bar in the menu (all screen sizes), so it is easy to see.
 - Fixed a layout bug: with the nav as a fixed drawer, the page column had 0 width. The grid now gives the page the full width at ≤1024px.
+
+## 18. Campaign content from BeriSalam (2026-12-22)
+
+The sync (§16) now also copies the form's content, not only the link (code: `src/lib/berisalam-content.ts`).
+
+| BeriSalam (API field) | Campaign field |
+|---|---|
+| `descriptions`, first paragraph | Ringkasan (plain text, max 300 characters) |
+| `descriptions`, all of it | Kisah kempen (rich text: paragraphs, bold, lists, links; converted with Payload's `convertHTMLToLexical`) |
+| `thumbnail` (https only, image, max 8 MB) | Gambar utama (copied into Gambar as `berisalam-<file>`) |
+| `campaigns.data[].end_date` (latest, only if every BeriSalam campaign in the form has one) | Tarikh tutup |
+
+Rules:
+- BeriSalam fills a field only while it is **empty** on the website. What the admin writes in the CMS is never overwritten.
+- The hidden JSON field `berisalam_src` remembers what was copied (description hash, picture link, end date). A field the admin cleared on purpose is filled again only when BeriSalam's content changes.
+- The end date follows BeriSalam. When BeriSalam drops the date, only the date BeriSalam gave is cleared; a date set by hand stays.
+- Only running campaigns (Aktif, or being reopened) get content. A campaign ended by hand is left alone.
+- `jsdom` moved from devDependencies to dependencies (the converter needs it on the server). `src/types/jsdom.d.ts` types the bit we use.
+
+Checked: 16 BeriSalam int tests (6 new) pass. On localhost against a stand-in API (description with bold + list, picture, end date 31 Mar 2027): one sync filled summary, story, picture and end date; a second sync changed nothing.

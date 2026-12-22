@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 
 type Form = { code: string; title: string; url: string; campaign: { id: number; title: string } | null }
 type List = { ok: true; organisation: string; forms: Form[] } | { ok: false; error: string }
-type Sync = { ok: true; created: string[]; closed: string[]; reopened: string[] } | { ok: false; error: string }
+type Sync = { ok: true; created: string[]; closed: string[]; reopened: string[]; updated?: string[] } | { ok: false; error: string }
 
 async function fetchList(fresh = false): Promise<List> {
   const r = await fetch(`/api/campaigns/berisalam-forms${fresh ? '?fresh=1' : ''}`, { credentials: 'include' }).catch(() => null)
@@ -36,6 +36,7 @@ export function BeriSalamSync() {
         j.created.length ? `${j.created.length} kempen baharu` : '',
         j.closed.length ? `${j.closed.length} kempen ditamatkan` : '',
         j.reopened.length ? `${j.reopened.length} kempen dibuka semula` : '',
+        j.updated?.length ? `${j.updated.length} kempen dikemas kini` : '',
       ].filter(Boolean)
       setNote(parts.length ? `Selesai: ${parts.join(', ')}.` : 'Selesai. Semua kempen sudah sama dengan BeriSalam.')
       router.refresh()
@@ -53,8 +54,9 @@ export function BeriSalamSync() {
           <p className="ar-berisalam__title">Borang BeriSalam</p>
           <p className="ar-berisalam__meta">
             Cipta atau tutup borang di console.berisalam.com sahaja. Setiap borang aktif menjadi kempen di laman web secara
-            automatik dalam masa 3 minit, dan borang yang ditutup menjadi kempen &ldquo;Tamat&rdquo;. Jumlah terkumpul dan
-            sasaran diambil terus dari BeriSalam.
+            automatik dalam masa 3 minit, dan borang yang ditutup menjadi kempen &ldquo;Tamat&rdquo;. Penerangan, gambar
+            dan tarikh tutup borang mengisi ruangan kempen yang masih kosong; apa yang anda tulis di sini tidak ditimpa.
+            Jumlah terkumpul dan sasaran diambil terus dari BeriSalam.
           </p>
         </div>
         <button type="button" className="btn btn--style-secondary btn--size-small" onClick={() => void sync()} disabled={busy}>

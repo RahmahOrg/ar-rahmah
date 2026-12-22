@@ -32,6 +32,9 @@ importers:
       graphql:
         specifier: ^16.8.1
         version: 16.15.0
+      jsdom:
+        specifier: 28.0.0
+        version: 28.0.0(supports-color@7.2.0)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.17(supports-color@7.2.0))(@playwright/test@1.63.0)(@types/node@22.19.9)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
@@ -72,9 +75,6 @@ importers:
       eslint-config-next:
         specifier: 16.4.6
         version: 16.4.6(@typescript-eslint/parser@8.74.0(eslint@9.39.5(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.7.3))(eslint@9.39.5(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.7.3)
-      jsdom:
-        specifier: 28.0.0
-        version: 28.0.0(supports-color@7.2.0)
       prettier:
         specifier: ^3.4.2
         version: 3.10.2
