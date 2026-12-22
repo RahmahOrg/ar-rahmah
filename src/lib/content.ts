@@ -4,6 +4,7 @@ import { draftMode, headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { SYSTEM_PAGES, type SystemKey } from './system-pages'
+import { beriSalamFormFor } from './berisalam'
 import type {
   AjkPage,
   Campaign,
@@ -346,15 +347,20 @@ const getBclTotals = cache(async (): Promise<Map<number, Raised>> => {
 
 /**
  * Progress of one campaign, or null when it shows no progress bar (no target, or "Papar bar kemajuan" off).
- * total = "Kutipan lain" + BCL payments; count = BCL payments only.
+ * Online total = BeriSalam's own sum of successful payments for the form (no webhook needed); when BeriSalam cannot
+ * be reached, the webhook payments recorded here. The larger is used, so a delay on either side never shows less.
+ * Target = "Sasaran" on the campaign, else the form's target in BeriSalam. count = webhook payments only.
  */
 export async function getCampaignProgress(
-  c: Pick<Campaign, 'id' | 'funding'>,
+  c: Pick<Campaign, 'id' | 'funding' | 'bcl_url'>,
 ): Promise<{ total: number; target: number; count: number; pct: number } | null> {
   const f = c.funding
-  const target = f?.target ?? 0
-  if (!f || f.show_progress === false || target <= 0) return null
+  if (f?.show_progress === false) return null
+  const form = await beriSalamFormFor(c.bcl_url)
+  const target = (f?.target ?? 0) > 0 ? (f?.target as number) : (form?.target ?? 0)
+  if (target <= 0) return null
   const bcl = (await getBclTotals()).get(c.id) ?? { total: 0, count: 0 }
-  const total = Math.round(((f.offline ?? 0) + bcl.total) * 100) / 100
+  const online = Math.max(bcl.total, form?.raised ?? 0)
+  const total = Math.round(((f?.offline ?? 0) + online) * 100) / 100
   return { total, target, count: bcl.count, pct: Math.min(100, Math.floor((total / target) * 100)) }
 }

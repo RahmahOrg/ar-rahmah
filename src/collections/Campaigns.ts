@@ -1,10 +1,26 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, PayloadRequest } from 'payload'
 import { GROUP } from '../admin/groups'
 import { hideFromPenulis, isEditorOrAbove, isStaffRole, publishedOrEditor, roleOf } from '../access'
 import { slugField } from '../fields/slug'
 import { BCL_INVALID, bclEmbedUrl } from '../lib/bcl'
 import { previewURL, publicPath } from '../lib/preview'
 import { newDraftHook, placeholderTitleValidate } from '../lib/new-draft'
+import { fetchBeriSalamForms, linkForms } from '../lib/berisalam'
+import { syncBeriSalamCampaigns } from '../lib/berisalam-sync'
+
+/** Every campaign (drafts too, latest version) with its form link, to tell which BeriSalam forms are taken. */
+async function allCampaignLinks(req: PayloadRequest) {
+  const found = await req.payload.find({
+    collection: 'campaigns',
+    draft: true,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    req,
+    select: { title: true, bcl_url: true },
+  })
+  return found.docs as Array<{ id: number; title?: string | null; bcl_url?: string | null }>
+}
 
 /** Donation campaigns. Each has its own page /kempen/<slug> with the campaign's BCL form embedded. */
 export const Campaigns: CollectionConfig = {
@@ -17,6 +33,7 @@ export const Campaigns: CollectionConfig = {
     defaultColumns: ['title', 'status', 'show_on_home', '_status'],
     listSearchableFields: ['title', 'summary'],
     hidden: hideFromPenulis,
+    components: { beforeList: ['/admin/components/BeriSalamSync#BeriSalamSync'] },
     description:
       'Kempen sumbangan. Setiap kempen ada halaman sendiri (/kempen/nama-kempen) dengan borang BeriSalam. Tarik ikon ⋮⋮ untuk menyusun turutan; tiga teratas yang aktif dipapar dahulu.',
     preview: (doc) => {
@@ -32,6 +49,30 @@ export const Campaigns: CollectionConfig = {
     // "Tambah baharu": placeholder title (so Live Preview works at once) + clean-up of untouched drafts.
     beforeOperation: [newDraftHook('campaigns')],
   },
+  endpoints: [
+    {
+      // GET /api/campaigns/berisalam-forms: active BeriSalam forms of the organisation, each with the campaign that
+      // already uses it (or null). For the BeriSalam box above the Kempen list.
+      path: '/berisalam-forms',
+      method: 'get',
+      handler: async (req) => {
+        if (!isStaffRole(roleOf(req.user))) return Response.json({ error: 'forbidden' }, { status: 403 })
+        const fresh = new URL(req.url ?? 'http://x').searchParams.has('fresh')
+        const list = await fetchBeriSalamForms({ fresh })
+        if (!list.ok) return Response.json(list)
+        return Response.json({ ...list, forms: linkForms(list.forms, await allCampaignLinks(req)) })
+      },
+    },
+    {
+      // POST /api/campaigns/berisalam-sync: "Segerakkan sekarang" in the Kempen list (the task also runs every 3 minutes).
+      path: '/berisalam-sync',
+      method: 'post',
+      handler: async (req) => {
+        if (!isStaffRole(roleOf(req.user))) return Response.json({ error: 'forbidden' }, { status: 403 })
+        return Response.json(await syncBeriSalamCampaigns(req.payload))
+      },
+    },
+  ],
   access: {
     // Public visitors and Penulis only see published campaigns.
     read: publishedOrEditor,
@@ -54,6 +95,13 @@ export const Campaigns: CollectionConfig = {
         { label: 'Tamat (borang ditutup)', value: 'Tamat' },
       ],
       admin: { position: 'sidebar', description: 'Kempen yang tamat masih dipapar, tetapi tanpa borang sumbangan.' },
+    },
+    {
+      // Set when the BeriSalam sync ended this campaign because its form was switched off; lets the sync reopen it.
+      name: 'berisalam_closed',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { hidden: true },
     },
     {
       name: 'end_date',
@@ -118,7 +166,7 @@ export const Campaigns: CollectionConfig = {
       label: 'Borang BeriSalam',
       admin: {
         description:
-          'Di BeriSalam: buka borang › Embed Code › Copy, kemudian tampal di sini. Boleh juga tampal Direct Link borang (https://arrahmahmalaysia.org/form/nama-borang). Sistem menukarnya kepada pautan embed secara automatik. Biarkan kosong jika borang belum siap.',
+          'Diisi automatik: setiap borang aktif di BeriSalam (console.berisalam.com) menjadi kempen sendiri dalam masa beberapa minit. Tampal pautan di sini hanya untuk borang dari akaun BeriSalam lain.',
         placeholder: 'https://arrahmahmalaysia.org/form/nama-borang',
       },
       hooks: {

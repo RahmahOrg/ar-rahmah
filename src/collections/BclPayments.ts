@@ -2,6 +2,7 @@ import type { Access, CollectionConfig, PayloadRequest } from 'payload'
 import { GROUP } from '../admin/groups'
 import { isEditorOrAbove, roleOf } from '../access'
 import { ACTIVITY_SLUG } from '../lib/activity'
+import { beriSalamFormFor } from '../lib/berisalam'
 import { bclWebhookUrl, keyMatches, matchCampaign, parsePaidWebhook } from '../lib/bcl-webhook'
 
 const isManager: Access = ({ req: { user } }) => {
@@ -165,8 +166,25 @@ export const BclPayments: CollectionConfig = {
           count = rows.docs.length
           total = rows.docs.reduce((s, d) => s + (d.amount ?? 0), 0)
         }
+        // BeriSalam's own figures for the campaign's form (no webhook needed). bcl_url comes from the editor's form when
+        // given (?form=), so a link pasted but not yet saved shows straight away.
+        let beriSalam: { raised: number; target: number; title: string } | null = null
+        let formLink = new URL(req.url ?? 'http://x').searchParams.get('form')
+        if (!formLink && Number.isFinite(id) && id > 0) {
+          const c = await req.payload
+            .findByID({ collection: 'campaigns', id, draft: true, depth: 0, overrideAccess: true, select: { bcl_url: true } })
+            .catch(() => null)
+          formLink = c?.bcl_url ?? null
+        }
+        const form = await beriSalamFormFor(formLink)
+        if (form) beriSalam = { raised: form.raised, target: form.target, title: form.title }
         const canSeeUrl = r === 'super-admin' || r === 'admin'
-        return Response.json({ total: Math.round(total * 100) / 100, count, webhookUrl: canSeeUrl ? bclWebhookUrl() : null })
+        return Response.json({
+          total: Math.round(total * 100) / 100,
+          count,
+          beriSalam,
+          webhookUrl: canSeeUrl ? bclWebhookUrl() : null,
+        })
       },
     },
   ],

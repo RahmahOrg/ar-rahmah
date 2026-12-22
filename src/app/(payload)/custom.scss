@@ -855,12 +855,15 @@ body {
   summary { cursor: pointer; font-weight: 600; }
   ol { margin: 0.5rem 0; padding-left: 1.2rem; }
 }
+.ar-funding__hook summary { display: flex; align-items: center; min-height: 44px; }
+.ar-funding .btn { min-height: 44px; }
 .ar-funding__url {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   margin: 0.5rem 0;
-  code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.8rem; padding: 0.4rem; background: #fff; border: 1px solid var(--ar-rule); border-radius: 4px; }
+  code { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; font-size: 0.8rem; padding: 0.4rem; background: #fff; border: 1px solid var(--ar-rule); border-radius: 4px; }
   .btn { margin: 0; }
 }
 .ar-export {
@@ -871,4 +874,216 @@ body {
   margin-bottom: var(--base);
   color: var(--ar-muted);
   .btn { margin: 0; }
+}
+
+/* ---------- Kempen list: BeriSalam forms box (BeriSalamSync, BUILD-NOTES §16) ---------- */
+.ar-berisalam {
+  margin: 0 0 var(--base);
+  padding: calc(var(--base) * 0.8);
+  border: 1px solid var(--ar-rule);
+  border-radius: 6px;
+  background: var(--ar-paper);
+}
+.ar-berisalam__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  > div { flex: 1 1 20rem; min-width: 0; }
+  .btn { margin: 0; min-height: 44px; }
+}
+.ar-berisalam__title { margin: 0 0 0.25rem; font-weight: 600; }
+.ar-berisalam__meta { margin: 0; color: var(--ar-muted); font-size: 0.85rem; }
+.ar-berisalam__note { margin: 0.75rem 0 0; font-weight: 600; }
+.ar-berisalam__list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.25rem 0;
+    border-top: 1px solid var(--ar-rule);
+  }
+  // Phone first: label + link on each line; tap targets 44px.
+  a, em { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+}
+.ar-berisalam__label { color: var(--ar-muted); font-size: 0.8rem; }
+@media (min-width: 768px) {
+  .ar-berisalam__list li { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
+}
+
+/* ---------- Phone/tablet menu (<= 1024px): a drawer, not a full-screen sheet (2026-12-21) ----------
+   Payload opens the nav as a full-width column on phones (--nav-width: 100vw) and pushes the page aside on tablets.
+   Here it slides in from the left (max 320px) over a dimmed page; tapping the page closes it (backdrop button in
+   NavDesktop.tsx). A navy top bar keeps the close button in view while the list scrolls. */
+@media (max-width: 1024px) {
+  /* The nav is out of the grid (fixed drawer), so the page gets the whole width, open or closed. */
+  .template-default,
+  .template-default--nav-hydrated,
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .template-default > .template-default__wrap {
+    grid-column: 1 / -1;
+  }
+  .template-default .nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    height: 100dvh;
+    width: min(320px, 86vw);
+    z-index: calc(var(--z-modal) + 2);
+    box-shadow: 0 0 40px rgba(6, 18, 40, 0.35);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s linear 0.22s, opacity 0.22s ease;
+  }
+  .template-default .nav.nav--nav-open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.22s ease, visibility 0s, opacity 0.22s ease;
+  }
+  /* Top bar: label + 44px close button, solid so the list scrolls under it. */
+  .nav__header {
+    /* It sits inside the padded scroll area; pin it to the drawer edges. */
+    inset: 0 0 auto 0;
+    width: auto;
+    height: 60px;
+    z-index: 2;
+    background: var(--ar-navy);
+    border-bottom: 1px solid rgba(200, 210, 227, 0.18);
+  }
+  .nav__header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 16px 10px;
+  }
+  .nav__header-content::before {
+    content: 'Menu';
+    color: var(--ar-on-ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .nav__mobile-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    order: 2;
+  }
+  .nav__mobile-close .hamburger {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+  }
+  .nav__mobile-close .hamburger:hover {
+    background: var(--ar-navy-2);
+  }
+  .nav__scroll {
+    --nav-padding-inline-start: 20px;
+    --nav-padding-inline-end: 20px;
+    padding-top: 76px;
+    overscroll-behavior: contain;
+  }
+  /* Calm list: two quick buttons on top, groups split by hairlines, small muted group labels, 44px rows. */
+  .ar-navlinks {
+    flex-direction: row;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+  }
+  .ar-navlinks__link {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 44px;
+    margin-inline: 0;
+    padding: 10px 6px;
+    font-size: 13px;
+    white-space: nowrap;
+    text-align: center;
+    border: 1px solid rgba(200, 210, 227, 0.3);
+  }
+  .nav-group {
+    margin-bottom: 0;
+    padding-block: 4px;
+  }
+  .nav-group + .nav-group {
+    border-top: 1px solid rgba(200, 210, 227, 0.14);
+  }
+  .nav-group__toggle {
+    min-height: 44px;
+    margin-bottom: 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(200, 210, 227, 0.7);
+  }
+  .nav-group__indicator {
+    opacity: 0.6;
+  }
+  .nav__link,
+  .nav a.nav__link {
+    font-size: 15px;
+    line-height: 22px;
+    min-height: 44px;
+    padding: 11px 12px;
+  }
+  .nav__controls > :first-child {
+    margin-top: 12px;
+  }
+  /* The page behind does not scroll while the menu is open. */
+  html:has(.nav.nav--nav-open) {
+    overflow: hidden;
+  }
+}
+/* Backdrop behind the drawer (rendered by NavDesktop.tsx only while the menu is open on <= 1024px). */
+.ar-nav-backdrop {
+  position: fixed;
+  /* Only the page to the right of the drawer (the nav lives in Payload's own stacking context). */
+  inset: 0 0 0 min(320px, 86vw);
+  z-index: calc(var(--z-modal) + 1);
+  border: 0;
+  padding: 0;
+  background: rgba(6, 18, 40, 0.5);
+  cursor: pointer;
+  animation: ar-fade-in 0.22s ease;
+}
+@keyframes ar-fade-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .template-default .nav,
+  .template-default .nav.nav--nav-open,
+  .ar-nav-backdrop {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- Active menu item: a gold pill, easy to spot (all screen sizes, 2026-12-21) ---------- */
+.nav .nav__link:has(.nav__link-indicator),
+.ar-navlinks__link.is-active {
+  background: var(--ar-gold);
+  color: var(--ar-navy);
+  font-weight: 700;
+  box-shadow: none;
+}
+.nav .nav__link:has(.nav__link-indicator) * {
+  color: var(--ar-navy);
+}
+.nav .nav__link:has(.nav__link-indicator) .nav__link-indicator {
+  display: none;
+}
+.ar-navlinks__link.is-active {
+  border-color: var(--ar-gold);
 }

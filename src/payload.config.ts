@@ -34,6 +34,7 @@ import { Navigation } from './globals/Navigation'
 import { globalDrafts } from './globals/shared'
 import { withActivityLog, withActivityLogGlobal } from './lib/activity'
 import { roleOf } from './access'
+import { syncBeriSalamCampaigns } from './lib/berisalam-sync'
 import { COLLECTION_PATHS, GLOBAL_PATHS, LIVE_PREVIEW_BREAKPOINTS, previewURL, publicPath } from './lib/preview'
 
 /** Staff never need the "API" tab on edit screens. */
@@ -109,7 +110,31 @@ export default buildConfig({
   // "Jadualkan terbit" (versions.drafts.schedulePublish on Berita, Kempen, Halaman) queues a job; this runs due jobs
   // every minute inside the long-running Next.js server (RunCloud). Not for serverless hosting.
   jobs: {
-    autoRun: [{ cron: '* * * * *', allQueues: true }],
+    autoRun: [
+      { cron: '* * * * *', allQueues: true },
+      // Schedules and runs the BeriSalam sync below (its own queue, so the schedule is picked up).
+      { cron: '* * * * *', queue: 'berisalam' },
+    ],
+    tasks: [
+      {
+        // New BeriSalam forms -> new campaigns; switched-off forms -> "Tamat" (src/lib/berisalam-sync.ts).
+        slug: 'berisalamSync',
+        label: 'Segerakkan kempen dengan BeriSalam',
+        retries: 0,
+        schedule: [{ cron: '0 */3 * * * *', queue: 'berisalam' }],
+        outputSchema: [
+          { name: 'ok', type: 'checkbox' },
+          { name: 'summary', type: 'text' },
+        ],
+        handler: async ({ req }) => {
+          const r = await syncBeriSalamCampaigns(req.payload)
+          const summary = r.ok
+            ? `baharu ${r.created.length}, tamat ${r.closed.length}, dibuka semula ${r.reopened.length}`
+            : r.error
+          return { output: { ok: r.ok, summary } }
+        },
+      },
+    ],
     // Needed for the Penulis guard below. Job volume here is tiny (a few scheduled publishes), so the cost is nil.
     runHooks: true,
     // Scripts (scripts/sync-schema.ts, seeds) set PAYLOAD_JOBS_AUTORUN=off so they never run jobs.

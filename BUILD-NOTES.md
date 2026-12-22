@@ -743,3 +743,36 @@ Rollback: restore `ar-rahmah.db.before-blocks-…` (or the scratch backup) and t
   5. Loops until up to date (max 3 passes: new relation columns cause one table rebuild on the next pass).
 - Tested on a copy of the pre-change DB: first run 35 + 38 statements, second run "already up to date",
   integrity_check ok, row counts unchanged.
+
+## 16. Campaigns follow BeriSalam by themselves (2026-12-21)
+
+The client wants to create forms in BeriSalam only, with no link or webhook to paste in the CMS.
+
+- **Source:** BeriSalam's public API `GET https://console.berisalam.com/api/frontend-app/forms/organisation-info/<org id>`
+  lists the organisation's active forms (title, code, link, target, sum of successful payments). The route was broken
+  in BeriSalam until `webimpian-fintech/berisalam` 08b07099 (live 2026-12-21). Org id `pertubuhan_arrahmah_malaysia`.
+  Env overrides (optional): `BERISALAM_ORG_ID`, `BERISALAM_API_BASE`, `BERISALAM_FORM_HOSTS` (default `arrahmahmalaysia.org`).
+- **Sync** (`src/lib/berisalam-sync.ts`): task `berisalamSync` every 3 minutes (queue `berisalam`), and the
+  "Segerakkan sekarang" button in the Kempen list (`POST /api/campaigns/berisalam-sync`).
+  - Active form without a campaign -> new **published** campaign (title, form link, summary from the form text).
+  - Active campaign whose form is no longer active -> `Tamat` + hidden flag `berisalam_closed`.
+  - Form active again -> reopens only campaigns the sync closed (not ones staff ended by hand).
+  - BeriSalam down -> nothing changes. Campaigns on another host (pasted by hand) are never touched.
+  - One sync at a time inside the process, so the button and the task never make two campaigns.
+- **Totals without webhook:** `getCampaignProgress` uses max(webhook payments, BeriSalam sum) + "Kutipan lain".
+  Target = campaign "Sasaran", else the form's target in BeriSalam. List cached 60 s and one call at a time, so pages
+  call BeriSalam at most once a minute (~2 calls/min worst case with the task; BeriSalam allows 60/min per IP). When
+  BeriSalam is down, pages show the last good list for a minute instead of retrying (`src/lib/berisalam.ts`).
+  The webhook is now optional: only needed for the per-donor "Sumbangan diterima" list.
+- **Admin:** box above the Kempen list (`BeriSalamSync.tsx`) lists forms -> campaigns; FundingStatus shows BeriSalam
+  figures. `GET /api/campaigns/berisalam-forms` (staff only).
+- **Schema:** adds `campaigns.berisalam_closed` (+ version column) and `payload_jobs.meta`. Additive only.
+- **Mobile:** both admin boxes checked at 360/390/1280 px with Playwright: no sideways scroll, tap targets 44 px.
+- **Tests:** `tests/int/berisalam.int.spec.ts` (10, fake Payload + mocked fetch, incl. the outage cache).
+
+## 17. Admin menu on phones and tablets (2026-12-21)
+
+- At 1024px and below, the admin menu is a drawer from the left (max 320px), not a full-screen sheet. The page behind is dimmed. Tapping it, the X button or Escape closes the menu (backdrop + Escape are in `NavDesktop.tsx`; styles at the end of `custom.scss`).
+- The drawer has a fixed "MENU" top bar with a 44px close button. "Papan pemuka" and "Lihat laman web" sit side by side, groups are split by thin lines, and every row is at least 44px tall.
+- The page you are on is a gold bar in the menu (all screen sizes), so it is easy to see.
+- Fixed a layout bug: with the nav as a fixed drawer, the page column had 0 width. The grid now gives the page the full width at ≤1024px.

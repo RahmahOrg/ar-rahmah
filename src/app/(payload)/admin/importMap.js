@@ -32,6 +32,7 @@ import { TitleRowLabel as TitleRowLabel_b2f9c2e1b44f0d8a0664fb32482da262 } from 
 import { NameRowLabel as NameRowLabel_b2f9c2e1b44f0d8a0664fb32482da262 } from '../../../admin/components/RowLabel'
 import { PageUnpublishButton as PageUnpublishButton_a1b675dae120d3c0813e6993502ab6bc } from '../../../admin/components/SystemPageControls'
 import { FundingStatus as FundingStatus_4ba966a89155107baa4b72372f88e629 } from '../../../admin/components/FundingStatus'
+import { BeriSalamSync as BeriSalamSync_a8e91c53d4d297f43b44b309ce191ed5 } from '../../../admin/components/BeriSalamSync'
 import { ExportEnquiries as ExportEnquiries_ef7731150c4eb2c9425088410d53f11e } from '../../../admin/components/ExportEnquiries'
 import { Icon as Icon_fde206bfba86c5e4225a034862628d02 } from '../../../admin/components/Icon'
 import { Logo as Logo_ee23b055e36af2f792f5acea4d3aaff6 } from '../../../admin/components/Logo'
@@ -78,6 +79,7 @@ export const importMap = {
   "/admin/components/RowLabel#NameRowLabel": NameRowLabel_b2f9c2e1b44f0d8a0664fb32482da262,
   "/admin/components/SystemPageControls#PageUnpublishButton": PageUnpublishButton_a1b675dae120d3c0813e6993502ab6bc,
   "/admin/components/FundingStatus#FundingStatus": FundingStatus_4ba966a89155107baa4b72372f88e629,
+  "/admin/components/BeriSalamSync#BeriSalamSync": BeriSalamSync_a8e91c53d4d297f43b44b309ce191ed5,
   "/admin/components/ExportEnquiries#ExportEnquiries": ExportEnquiries_ef7731150c4eb2c9425088410d53f11e,
   "/admin/components/Icon#Icon": Icon_fde206bfba86c5e4225a034862628d02,
   "/admin/components/Logo#Logo": Logo_ee23b055e36af2f792f5acea4d3aaff6,

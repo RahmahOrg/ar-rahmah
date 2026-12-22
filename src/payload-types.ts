@@ -127,6 +127,7 @@ export interface Config {
     'ajk-page': AjkPage;
     'site-settings': SiteSetting;
     navigation: Navigation;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
@@ -138,6 +139,7 @@ export interface Config {
     'ajk-page': AjkPageSelect<false> | AjkPageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -146,6 +148,7 @@ export interface Config {
   user: User;
   jobs: {
     tasks: {
+      berisalamSync: TaskBerisalamSync;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -567,6 +570,7 @@ export interface Campaign {
    * Kempen yang tamat masih dipapar, tetapi tanpa borang sumbangan.
    */
   status: 'Aktif' | 'Tamat';
+  berisalam_closed?: boolean | null;
   /**
    * Pilihan. Selepas tarikh ini kempen dianggap tamat secara automatik.
    */
@@ -612,7 +616,7 @@ export interface Campaign {
     [k: string]: unknown;
   } | null;
   /**
-   * Di BeriSalam: buka borang › Embed Code › Copy, kemudian tampal di sini. Boleh juga tampal Direct Link borang (https://arrahmahmalaysia.org/form/nama-borang). Sistem menukarnya kepada pautan embed secara automatik. Biarkan kosong jika borang belum siap.
+   * Diisi automatik: setiap borang aktif di BeriSalam (console.berisalam.com) menjadi kempen sendiri dalam masa beberapa minit. Tampal pautan di sini hanya untuk borang dari akaun BeriSalam lain.
    */
   bcl_url?: string | null;
   /**
@@ -1552,7 +1556,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug: 'inline' | 'berisalamSync' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1585,10 +1589,19 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'berisalamSync' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2283,6 +2296,7 @@ export interface CampaignsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   status?: T;
+  berisalam_closed?: T;
   end_date?: T;
   show_on_home?: T;
   summary?: T;
@@ -2556,6 +2570,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2994,6 +3009,24 @@ export interface Navigation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: number;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
@@ -3284,6 +3317,16 @@ export interface NavigationSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -3291,6 +3334,17 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskBerisalamSync".
+ */
+export interface TaskBerisalamSync {
+  input?: unknown;
+  output: {
+    ok?: boolean | null;
+    summary?: string | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
