@@ -69,7 +69,7 @@ export function FundingStatus() {
           <ol>
             <li>Di BeriSalam (console.berisalam.com): buka borang kempen ini › tetapan Webhook.</li>
             <li>Tampal pautan di bawah sebagai Webhook URL, kemudian simpan.</li>
-            <li>Setiap bayaran berjaya selepas itu akan masuk ke Sumbangan dalam talian dan dikira di sini.</li>
+            <li>Setiap bayaran berjaya selepas itu akan masuk ke Penyumbang dan dikira di sini.</li>
           </ol>
           <div className="ar-funding__url">
             <code>{s.webhookUrl}</code>

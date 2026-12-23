@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionBeforeDeleteHook, CollectionConfig, PayloadRequest } from 'payload'
 import { APIError } from 'payload'
 import { GROUP } from '../admin/groups'
 import {
@@ -39,6 +39,27 @@ const preventSelfDelete: CollectionBeforeDeleteHook = ({ id, req }) => {
   }
 }
 
+/** The password reset e-mail, in Malay, in the site colours. The link opens /admin/reset/<token>. */
+function resetEmailHTML(req: PayloadRequest | undefined, token: string, user?: { name?: string | null }): string {
+  const base = (process.env.NEXT_PUBLIC_SERVER_URL || req?.payload.config.serverURL || '').replace(/\/$/, '')
+  const url = `${base}/admin/reset/${encodeURIComponent(token)}`
+  const hi = user?.name ? `Assalamualaikum ${escapeHtml(user.name)},` : 'Assalamualaikum,'
+  return `<!doctype html><html><body style="margin:0;background:#f7f4ec;font-family:Arial,Helvetica,sans-serif;color:#13294f">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden">
+<tr><td style="background:#13294f;padding:20px 28px;color:#ffffff;font:600 20px Georgia,serif">Ar Rahmah Malaysia <span style="color:#e9b824;font:14px Arial,sans-serif">· CMS</span></td></tr>
+<tr><td style="padding:28px;font-size:16px;line-height:1.6">
+<p style="margin:0 0 12px">${hi}</p>
+<p style="margin:0 0 20px">Kami terima permintaan untuk menetapkan semula kata laluan akaun CMS anda. Tekan butang di bawah dan pilih kata laluan baharu. Pautan ini sah selama 1 jam.</p>
+<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#e9b824;color:#13294f;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:6px">Tetapkan kata laluan baharu</a></p>
+<p style="margin:0 0 8px;font-size:14px;color:#55627a">Jika butang tidak berfungsi, salin pautan ini ke pelayar:</p>
+<p style="margin:0 0 20px;font-size:13px;word-break:break-all"><a href="${url}" style="color:#13294f">${url}</a></p>
+<p style="margin:0;font-size:14px;color:#55627a">Tidak meminta? Abaikan e-mel ini. Kata laluan anda tidak berubah.</p>
+</td></tr></table></td></tr></table></body></html>`
+}
+
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Pengguna admin', plural: 'Pengguna admin' },
@@ -52,7 +73,14 @@ export const Users: CollectionConfig = {
       return r !== 'super-admin' && r !== 'admin'
     },
   },
-  auth: true,
+  auth: {
+    // "Lupa kata laluan?" on the login page e-mails a reset link (needs SMTP, see payload.config.ts). Link valid 1 hour.
+    forgotPassword: {
+      expiration: 60 * 60 * 1000,
+      generateEmailSubject: () => 'Tetapkan semula kata laluan CMS Ar Rahmah',
+      generateEmailHTML: (args) => resetEmailHTML(args?.req, args?.token ?? '', args?.user as { name?: string | null } | undefined),
+    },
+  },
   access: {
     read: isSuperAdminOrSelf,
     create: canManageUsers,
@@ -65,6 +93,13 @@ export const Users: CollectionConfig = {
     beforeDelete: [preventSelfDelete],
   },
   fields: [
+    {
+      name: 'photo',
+      type: 'upload',
+      relationTo: 'profile-photos',
+      label: 'Gambar profil',
+      admin: { description: 'Pilihan. Gambar muka, segi empat sama paling sesuai. Dipapar di bucu kanan atas dan di menu.' },
+    },
     { name: 'name', type: 'text', label: 'Nama', admin: { description: 'Dipapar dalam ucapan selamat datang di papan pemuka.' } },
     {
       name: 'role',

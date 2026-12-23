@@ -7,6 +7,7 @@
  */
 export const msOverrides = {
   authentication: {
+    forceUnlock: 'Buka kunci akaun',
     account: 'Akaun',
     accountOfCurrentUser: 'Akaun anda',
     backToLogin: 'Kembali ke log masuk',
@@ -70,6 +71,9 @@ export const msOverrides = {
     uploadNewLabel: 'Muat naik {{label}} baharu',
   },
   general: {
+    payloadSettings: 'Tetapan paparan',
+    resetPreferences: 'Set semula paparan',
+    resetPreferencesDescription: 'Kembalikan semua pilihan paparan anda (menu buka/tutup, pratonton langsung, blok dilipat, lajur senarai) kepada asal. Kandungan tidak terjejas.',
     applyChanges: 'Guna perubahan',
     name: 'Nama',
     noDateSelected: 'Tiada tarikh dipilih.',

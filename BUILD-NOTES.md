@@ -829,3 +829,34 @@ rounded); it used to run off the right edge of the screen, which looked cut off 
 picture + caption): when filled, `HeroSlider.tsx` cross-fades every 6 s with a slow zoom, dots with a progress fill, arrows
 (on hover; always on touch) and a pause button. It waits on hover/focus and while the tab is hidden; with "reduce motion" it
 never moves by itself. One picture only = the old still photo with parallax. The caption follows the active slide.
+
+## 20. Admin: logo, profile, e-mail, status labels, dashboard money, enquiry notices (2026-12-24)
+
+- **Menu.**
+  - The logo sits at the top of the side menu (NavLinks.tsx). On desktop it is in the empty row beside "<".
+  - "Log keluar" is a red, full-width button.
+  - Above it is a profile card (NavProfile.tsx): photo or initials, name, role, and "Profil saya" (/admin/account).
+  - "Lihat laman web" moved to the top bar, right side (ViewSite.tsx, `admin.components.actions`).
+- **Breadcrumb and back button.**
+  - The breadcrumb row is hidden.
+  - In its place, "← Kembali ke …" (BackButton.tsx, a provider using a portal) goes one level up: document → list, list / global / profile → Papan pemuka.
+- **Profile photo.**
+  - `users.photo` is an upload field to the new hidden `profile-photos` collection (media/profile, 256px `avatar` size).
+  - Only logged-in users can read the photos; only the owner or Admin can change them.
+  - The top-right avatar is Avatar.tsx, which shows initials when there is no photo.
+  - The "Payload Settings" box is now "Tetapan paparan". Its language picker is hidden, since Malay is the only language.
+- **Lupa kata laluan (reset by e-mail).**
+  - Payload's own /admin/forgot → e-mail → /admin/reset/<token>, with a Malay e-mail (Users.ts). The link is valid for 1 hour.
+  - E-mail goes through `@payloadcms/email-nodemailer`, but only when `SMTP_HOST` is set (see `.env.example`: SMTP_*, EMAIL_FROM*).
+  - Without SMTP, the e-mail is printed in the server log.
+- **New Penaung enquiries are noticed.**
+  - A red number on "Pertanyaan Penaung" in the menu (NewEnquiryBadge.tsx; it checks every minute).
+  - A red alert at the top of the dashboard with the 3 newest.
+  - An e-mail to `ENQUIRY_NOTIFY_TO`, or to every Super Admin and Admin (src/lib/notify-enquiry.ts). It never blocks the form.
+- **Status labels in lists.**
+  - `status`, `role` and the draft status (`_status`) show as coloured labels; tick boxes show "✓ Ya" / "Tidak" instead of true/false.
+  - This is done by `withListCells()` (src/admin/list-cells.ts) and Cells.tsx.
+- **Dashboard money.**
+  - "Kutipan kempen" shows the total of all published campaigns, the total of active campaigns only, and every campaign ranked by amount collected, with a progress bar.
+  - It uses `getCampaignTotals()` (src/lib/content.ts), the same sum as the site.
+- **Rename.** "Sumbangan dalam talian" is now "Penyumbang".

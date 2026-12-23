@@ -2,11 +2,13 @@ import Link from 'next/link'
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 import { roleOf, type Role } from '../../access'
+import { getCampaignTotals } from '../../lib/content'
 import { isSystemKey, type SystemKey } from '../../lib/system-pages'
 
 /**
  * Simple Malay dashboard that replaces Payload's card grid (admin.components.views.dashboard).
- * Greeting, a few counters, big quick actions, then one line per nav group saying what is edited there.
+ * Greeting, an alert for unanswered Penaung enquiries, a few counters, money collected per campaign (highest first),
+ * big quick actions, then one line per nav group saying what is edited there.
  * Penulis only sees news-related things.
  */
 
@@ -16,6 +18,20 @@ const ROLE_LABEL: Record<Role, string> = {
   editor: 'Editor',
   penulis: 'Penulis',
 }
+
+const rm = (n: number) => `RM ${n.toLocaleString('ms-MY', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+
+/** "24 Dis, 3:05 ptg" in Malaysia time. */
+function shortWhen(iso?: string | null): string {
+  if (!iso) return ''
+  const d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000)
+  const h = d.getUTCHours()
+  const m = String(d.getUTCMinutes()).padStart(2, '0')
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]!.slice(0, 3)}, ${h % 12 || 12}:${m} ${h < 12 ? 'pg' : 'ptg'}`
+}
+
+type CampaignRow = { id: number; title: string; active: boolean; total: number; target: number; pct: number | null }
+type NewEnquiry = { id: number; name: string; tier?: string | null; createdAt: string }
 
 const MONTHS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember']
 const DAYS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu']
@@ -134,6 +150,37 @@ export async function Dashboard(props: AdminViewServerProps) {
     count('news', { _status: { equals: 'draft' } }),
   ])
 
+  // Newest unanswered Penaung enquiries, for the alert at the top.
+  let latest: NewEnquiry[] = []
+  if (!isPenulis && newEnquiries) {
+    try {
+      const r = await payload.find({ collection: 'enquiries', where: { status: { equals: 'Baharu' } }, sort: '-createdAt', limit: 3, depth: 0, req, overrideAccess: false })
+      latest = r.docs as unknown as NewEnquiry[]
+    } catch {
+      /* no access */
+    }
+  }
+
+  // Money collected per published campaign (same sums as the site: BeriSalam + webhook + "Kutipan lain").
+  let campaigns: CampaignRow[] = []
+  if (!isPenulis) {
+    try {
+      const r = await payload.find({ collection: 'campaigns', where: { _status: { equals: 'published' } }, depth: 0, limit: 100, pagination: false, req, overrideAccess: false })
+      campaigns = await Promise.all(
+        r.docs.map(async (c) => {
+          const t = await getCampaignTotals(c)
+          return { id: c.id, title: c.title, active: c.status === 'Aktif', total: t.total, target: t.target, pct: t.target > 0 ? Math.min(100, Math.floor((t.total / t.target) * 100)) : null }
+        }),
+      )
+      campaigns.sort((a, b) => b.total - a.total || Number(b.active) - Number(a.active))
+    } catch {
+      /* BeriSalam or access problem: the section is skipped */
+    }
+  }
+  const grand = campaigns.reduce((n, c) => n + c.total, 0)
+  const grandActive = campaigns.filter((c) => c.active).reduce((n, c) => n + c.total, 0)
+  const maxTotal = Math.max(1, ...campaigns.map((c) => c.total))
+
   // System page docs (Laman Utama, Penaung…), so chips open the page editor directly.
   const systemIds: Partial<Record<SystemKey, number | string>> = {}
   if (!isPenulis) {
@@ -203,6 +250,28 @@ export async function Dashboard(props: AdminViewServerProps) {
         </p>
       </header>
 
+      {latest.length ? (
+        <section className="ar-alert" aria-labelledby="ar-alert-h" role="status">
+          <div className="ar-alert__body">
+            <h2 id="ar-alert-h" className="ar-alert__title">
+              {newEnquiries} pertanyaan Penaung Dakwah belum dihubungi
+            </h2>
+            <ul className="ar-alert__list">
+              {latest.map((e) => (
+                <li key={e.id}>
+                  <Link href={`/admin/collections/enquiries/${e.id}`}>{e.name}</Link>
+                  {e.tier ? <span> · {e.tier}</span> : null}
+                  <span className="ar-alert__when"> · {shortWhen(e.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link className="ar-alert__btn" href="/admin/collections/enquiries?where[status][equals]=Baharu">
+            Lihat & hubungi
+          </Link>
+        </section>
+      ) : null}
+
       <section aria-label="Ringkasan" className="ar-dash__counters">
         {counters.map((c) => (
           <Link key={c.label} href={c.href} className={`ar-counter${c.alert ? ' ar-counter--alert' : ''}`}>
@@ -211,6 +280,54 @@ export async function Dashboard(props: AdminViewServerProps) {
           </Link>
         ))}
       </section>
+
+      {campaigns.length ? (
+        <section aria-labelledby="ar-funds-h" className="ar-dash__section">
+          <h2 id="ar-funds-h" className="ar-dash__h2">
+            Kutipan kempen
+          </h2>
+          <div className="ar-funds">
+            <div className="ar-funds__totals">
+              <p className="ar-funds__big">
+                <span className="ar-funds__label">Jumlah semua kempen</span>
+                <strong>{rm(grand)}</strong>
+              </p>
+              <p className="ar-funds__small">
+                <span className="ar-funds__label">Kempen aktif sahaja</span>
+                <strong>{rm(grandActive)}</strong>
+              </p>
+              <p className="ar-funds__note">Dalam talian (BeriSalam) dan kutipan lain yang diisi dalam kempen. Kempen draf tidak dikira.</p>
+            </div>
+            <ol className="ar-funds__list">
+              {campaigns.map((c, i) => (
+                <li key={c.id} className="ar-fund">
+                  <span className="ar-fund__rank" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <div className="ar-fund__main">
+                    <div className="ar-fund__row">
+                      <Link className="ar-fund__title" href={`/admin/collections/campaigns/${c.id}`}>
+                        {c.title}
+                      </Link>
+                      <span className={`ar-tag ar-tag--${c.active ? 'green' : 'grey'}`}>
+                        <span className="ar-tag__dot" aria-hidden="true" />
+                        {c.active ? 'Aktif' : 'Tamat'}
+                      </span>
+                    </div>
+                    <div className="ar-fund__bar" aria-hidden="true">
+                      <span style={{ width: `${c.pct ?? Math.round((c.total / maxTotal) * 100)}%` }} />
+                    </div>
+                    <p className="ar-fund__meta">
+                      <strong>{rm(c.total)}</strong>
+                      {c.target > 0 ? ` daripada ${rm(c.target)} · ${c.pct}%` : ' · tiada sasaran'}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="ar-actions-h" className="ar-dash__section">
         <h2 id="ar-actions-h" className="ar-dash__h2">

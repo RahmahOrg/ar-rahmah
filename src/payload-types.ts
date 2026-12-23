@@ -80,6 +80,7 @@ export interface Config {
     media: Media;
     documents: Document;
     users: User;
+    'profile-photos': ProfilePhoto;
     'activity-log': ActivityLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -106,6 +107,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'profile-photos': ProfilePhotosSelect<false> | ProfilePhotosSelect<true>;
     'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -526,7 +528,7 @@ export interface Page {
   share_image?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  _status?: ('draft' | 'published' | 'draft' | 'published') | null;
 }
 /**
  * Semua gambar laman (berita, hero, foto AJK). Gambar juga boleh dimuat naik terus dari borang berita.
@@ -676,7 +678,7 @@ export interface Campaign {
   };
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  _status?: ('draft' | 'published' | 'draft' | 'published') | null;
 }
 /**
  * Bayaran berjaya dari borang BeriSalam, masuk automatik melalui webhook. Jumlah setiap kempen dikira dari senarai ini. Baris tanpa kempen: pilih kempennya supaya dikira.
@@ -1482,6 +1484,10 @@ export interface Committee {
 export interface User {
   id: number;
   /**
+   * Pilihan. Gambar muka, segi empat sama paling sesuai. Dipapar di bucu kanan atas dan di menu.
+   */
+  photo?: (number | null) | ProfilePhoto;
+  /**
    * Dipapar dalam ucapan selamat datang di papan pemuka.
    */
   name?: string | null;
@@ -1508,6 +1514,35 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profile-photos".
+ */
+export interface ProfilePhoto {
+  id: number;
+  createdBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    avatar?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * Siapa ubah apa, dan bila. Simpanan automatik oleh orang yang sama pada dokumen yang sama dalam 30 minit digabung dalam satu baris. Rekod disimpan 365 hari.
@@ -1708,6 +1743,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'profile-photos';
+        value: number | ProfilePhoto;
       } | null)
     | ({
         relationTo: 'activity-log';
@@ -2562,6 +2601,7 @@ export interface DocumentsSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  photo?: T;
   name?: T;
   role?: T;
   updatedAt?: T;
@@ -2580,6 +2620,38 @@ export interface UsersSelect<T extends boolean = true> {
         id?: T;
         createdAt?: T;
         expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profile-photos_select".
+ */
+export interface ProfilePhotosSelect<T extends boolean = true> {
+  createdBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        avatar?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
       };
 }
 /**

@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 import { GROUP } from '../admin/groups'
 import { hideFromPenulis, isEditorOrAbove, isStaffRole, roleOf } from '../access'
+import { notifyNewEnquiry } from '../lib/notify-enquiry'
 import { logActivity } from '../lib/activity'
 
 /** One CSV cell: quoted, and text that Excel would run as a formula (= + - @) is prefixed with '. */
@@ -60,6 +61,8 @@ export const Enquiries: CollectionConfig = {
       },
     },
   ],
+  // New enquiry -> e-mail to the admins (src/lib/notify-enquiry.ts).
+  hooks: { afterChange: [notifyNewEnquiry] },
   // The public form writes through server code (local API, overrideAccess), never through the REST API.
   access: {
     read: isEditorOrAbove,

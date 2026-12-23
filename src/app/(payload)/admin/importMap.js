@@ -30,16 +30,23 @@ import { QuestionRowLabel as QuestionRowLabel_b2f9c2e1b44f0d8a0664fb32482da262 }
 import { TextRowLabel as TextRowLabel_b2f9c2e1b44f0d8a0664fb32482da262 } from '../../../admin/components/RowLabel'
 import { TitleRowLabel as TitleRowLabel_b2f9c2e1b44f0d8a0664fb32482da262 } from '../../../admin/components/RowLabel'
 import { NameRowLabel as NameRowLabel_b2f9c2e1b44f0d8a0664fb32482da262 } from '../../../admin/components/RowLabel'
+import { StatusCell as StatusCell_79285bd56c9475750847cd11932a24df } from '../../../admin/components/Cells'
 import { PageUnpublishButton as PageUnpublishButton_a1b675dae120d3c0813e6993502ab6bc } from '../../../admin/components/SystemPageControls'
+import { YesNoCell as YesNoCell_79285bd56c9475750847cd11932a24df } from '../../../admin/components/Cells'
 import { FundingStatus as FundingStatus_4ba966a89155107baa4b72372f88e629 } from '../../../admin/components/FundingStatus'
 import { BeriSalamSync as BeriSalamSync_a8e91c53d4d297f43b44b309ce191ed5 } from '../../../admin/components/BeriSalamSync'
 import { ExportEnquiries as ExportEnquiries_ef7731150c4eb2c9425088410d53f11e } from '../../../admin/components/ExportEnquiries'
+import { Avatar as Avatar_7755d814caa876cc147a54fb2cf67784 } from '../../../admin/components/Avatar'
 import { Icon as Icon_fde206bfba86c5e4225a034862628d02 } from '../../../admin/components/Icon'
 import { Logo as Logo_ee23b055e36af2f792f5acea4d3aaff6 } from '../../../admin/components/Logo'
+import { ViewSite as ViewSite_02ca86973b7f0542dcff611e03146c06 } from '../../../admin/components/ViewSite'
+import { NavProfile as NavProfile_f19608f0cd5d8f3719750b70ee071a2b } from '../../../admin/components/NavProfile'
 import { NavLinks as NavLinks_e48bc0a85a7347dc4c5f53af6d61a375 } from '../../../admin/components/NavLinks'
 import { Fonts as Fonts_47814cad83b26eb3a8ba6ad2a72a1f5b } from '../../../admin/components/Fonts'
 import { NavDesktop as NavDesktop_38be2b3d8057a4485b206aa68ca3b773 } from '../../../admin/components/NavDesktop'
 import { SelectPlaceholderTitle as SelectPlaceholderTitle_d7d3c764207c757c8bb4df015b6cd3d0 } from '../../../admin/components/SelectPlaceholderTitle'
+import { NewEnquiryBadge as NewEnquiryBadge_333c4f9e494ea02180a900a957a17959 } from '../../../admin/components/NewEnquiryBadge'
+import { BackButton as BackButton_bbc7eb469803f3097a3b594f0bc75409 } from '../../../admin/components/BackButton'
 import { Dashboard as Dashboard_b295b4b15b1580ad6909e17dc5fe938c } from '../../../admin/components/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -77,16 +84,23 @@ export const importMap = {
   "/admin/components/RowLabel#TextRowLabel": TextRowLabel_b2f9c2e1b44f0d8a0664fb32482da262,
   "/admin/components/RowLabel#TitleRowLabel": TitleRowLabel_b2f9c2e1b44f0d8a0664fb32482da262,
   "/admin/components/RowLabel#NameRowLabel": NameRowLabel_b2f9c2e1b44f0d8a0664fb32482da262,
+  "/admin/components/Cells#StatusCell": StatusCell_79285bd56c9475750847cd11932a24df,
   "/admin/components/SystemPageControls#PageUnpublishButton": PageUnpublishButton_a1b675dae120d3c0813e6993502ab6bc,
+  "/admin/components/Cells#YesNoCell": YesNoCell_79285bd56c9475750847cd11932a24df,
   "/admin/components/FundingStatus#FundingStatus": FundingStatus_4ba966a89155107baa4b72372f88e629,
   "/admin/components/BeriSalamSync#BeriSalamSync": BeriSalamSync_a8e91c53d4d297f43b44b309ce191ed5,
   "/admin/components/ExportEnquiries#ExportEnquiries": ExportEnquiries_ef7731150c4eb2c9425088410d53f11e,
+  "/admin/components/Avatar#Avatar": Avatar_7755d814caa876cc147a54fb2cf67784,
   "/admin/components/Icon#Icon": Icon_fde206bfba86c5e4225a034862628d02,
   "/admin/components/Logo#Logo": Logo_ee23b055e36af2f792f5acea4d3aaff6,
+  "/admin/components/ViewSite#ViewSite": ViewSite_02ca86973b7f0542dcff611e03146c06,
+  "/admin/components/NavProfile#NavProfile": NavProfile_f19608f0cd5d8f3719750b70ee071a2b,
   "/admin/components/NavLinks#NavLinks": NavLinks_e48bc0a85a7347dc4c5f53af6d61a375,
   "/admin/components/Fonts#Fonts": Fonts_47814cad83b26eb3a8ba6ad2a72a1f5b,
   "/admin/components/NavDesktop#NavDesktop": NavDesktop_38be2b3d8057a4485b206aa68ca3b773,
   "/admin/components/SelectPlaceholderTitle#SelectPlaceholderTitle": SelectPlaceholderTitle_d7d3c764207c757c8bb4df015b6cd3d0,
+  "/admin/components/NewEnquiryBadge#NewEnquiryBadge": NewEnquiryBadge_333c4f9e494ea02180a900a957a17959,
+  "/admin/components/BackButton#BackButton": BackButton_bbc7eb469803f3097a3b594f0bc75409,
   "/admin/components/Dashboard#Dashboard": Dashboard_b295b4b15b1580ad6909e17dc5fe938c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

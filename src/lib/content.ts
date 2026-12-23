@@ -346,21 +346,30 @@ const getBclTotals = cache(async (): Promise<Map<number, Raised>> => {
 })
 
 /**
- * Progress of one campaign, or null when it shows no progress bar (no target, or "Papar bar kemajuan" off).
- * Online total = BeriSalam's own sum of successful payments for the form (no webhook needed); when BeriSalam cannot
- * be reached, the webhook payments recorded here. The larger is used, so a delay on either side never shows less.
- * Target = "Sasaran" on the campaign, else the form's target in BeriSalam. count = webhook payments only.
+ * Money collected for one campaign. Online = BeriSalam's own sum of successful payments for the form (no webhook
+ * needed); when BeriSalam cannot be reached, the webhook payments recorded here. The larger is used, so a delay on
+ * either side never shows less. Target = "Sasaran" on the campaign, else the form's target in BeriSalam (0 = none).
+ * count = webhook payments only.
  */
+export async function getCampaignTotals(
+  c: Pick<Campaign, 'id' | 'funding' | 'bcl_url'>,
+): Promise<{ total: number; online: number; offline: number; target: number; count: number }> {
+  const f = c.funding
+  const form = await beriSalamFormFor(c.bcl_url)
+  const target = (f?.target ?? 0) > 0 ? (f?.target as number) : (form?.target ?? 0)
+  const bcl = (await getBclTotals()).get(c.id) ?? { total: 0, count: 0 }
+  const online = Math.max(bcl.total, form?.raised ?? 0)
+  const offline = f?.offline ?? 0
+  const total = Math.round((offline + online) * 100) / 100
+  return { total, online, offline, target, count: bcl.count }
+}
+
+/** Progress of one campaign, or null when it shows no progress bar (no target, or "Papar bar kemajuan" off). */
 export async function getCampaignProgress(
   c: Pick<Campaign, 'id' | 'funding' | 'bcl_url'>,
 ): Promise<{ total: number; target: number; count: number; pct: number } | null> {
-  const f = c.funding
-  if (f?.show_progress === false) return null
-  const form = await beriSalamFormFor(c.bcl_url)
-  const target = (f?.target ?? 0) > 0 ? (f?.target as number) : (form?.target ?? 0)
+  if (c.funding?.show_progress === false) return null
+  const { total, target, count } = await getCampaignTotals(c)
   if (target <= 0) return null
-  const bcl = (await getBclTotals()).get(c.id) ?? { total: 0, count: 0 }
-  const online = Math.max(bcl.total, form?.raised ?? 0)
-  const total = Math.round(((f?.offline ?? 0) + online) * 100) / 100
-  return { total, target, count: bcl.count, pct: Math.min(100, Math.floor((total / target) * 100)) }
+  return { total, target, count, pct: Math.min(100, Math.floor((total / target) * 100)) }
 }

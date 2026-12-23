@@ -1,4 +1,5 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { APIError, buildConfig } from 'payload'
@@ -6,9 +7,11 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { msOverrides } from './admin/i18n-ms'
+import { withListCells } from './admin/list-cells'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { ProfilePhotos } from './collections/ProfilePhotos'
 import { Documents } from './collections/Documents'
 import { News } from './collections/News'
 import { Centres } from './collections/Centres'
@@ -58,7 +61,8 @@ export default buildConfig({
     },
     // Brand: light theme only (navy / gold / paper). Styles in src/app/(payload)/custom.scss.
     theme: 'light',
-    avatar: 'default', // no Gravatar requests
+    // Top-right account button: the user's own profile photo, or their initials (no Gravatar requests).
+    avatar: { Component: '/admin/components/Avatar#Avatar' },
     dateFormat: 'd MMM yyyy, h:mm a',
     meta: {
       titleSuffix: ' · CMS Ar Rahmah',
@@ -74,8 +78,13 @@ export default buildConfig({
         '/admin/components/Fonts#Fonts',
         '/admin/components/NavDesktop#NavDesktop',
         '/admin/components/SelectPlaceholderTitle#SelectPlaceholderTitle',
+        '/admin/components/NewEnquiryBadge#NewEnquiryBadge',
+        '/admin/components/BackButton#BackButton',
       ],
       beforeNavLinks: ['/admin/components/NavLinks#NavLinks'],
+      afterNavLinks: ['/admin/components/NavProfile#NavProfile'],
+      // Top bar, right side, beside the profile photo.
+      actions: ['/admin/components/ViewSite#ViewSite'],
       views: {
         dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
       },
@@ -92,6 +101,22 @@ export default buildConfig({
       },
     },
   },
+  // E-mail (password reset "Lupa kata laluan?"): SMTP from the environment. Without SMTP_HOST Payload only prints the
+  // e-mail in the server log (fine on localhost). See .env.example and BUILD-NOTES section 20.
+  ...(process.env.SMTP_HOST
+    ? {
+        email: nodemailerAdapter({
+          defaultFromAddress: process.env.EMAIL_FROM || 'no-reply@arrahmahmalaysia.org',
+          defaultFromName: process.env.EMAIL_FROM_NAME || 'CMS Ar Rahmah',
+          transportOptions: {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT || 587),
+            secure: Number(process.env.SMTP_PORT || 587) === 465,
+            auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+          },
+        }),
+      }
+    : {}),
   // Malay UI: Payload ships no "ms" language. English stays the only language (Payload's default)
   // and its visible strings are overridden with Malay in src/admin/i18n-ms.ts.
   i18n: {
@@ -100,8 +125,9 @@ export default buildConfig({
   },
   // Collection order sets the nav group order: Halaman, Berita, Kempen, Pertanyaan, Senarai data, Tetapan (BUILD-NOTES §9).
   // Every collection/global is wrapped with the Log aktiviti hooks (src/lib/activity.ts, BUILD-NOTES §15).
-  collections: [Pages, News, Campaigns, BclPayments, Enquiries, Centres, Spending, Reports, Tiers, Committee, Media, Documents, Users, ActivityLog]
+  collections: [Pages, News, Campaigns, BclPayments, Enquiries, Centres, Spending, Reports, Tiers, Committee, Media, Documents, Users, ProfilePhotos, ActivityLog]
     .map(hideApiTab)
+    .map(withListCells)
     .map(withActivityLog),
   globals: [HomePage, Stats, Programmes, Donation, Transparency, PenaungPage, AjkPage, SiteSettings, Navigation]
     .map(hideApiTab)

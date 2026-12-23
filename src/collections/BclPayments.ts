@@ -73,7 +73,7 @@ async function recordIgnored(req: PayloadRequest, text: string): Promise<void> {
  */
 export const BclPayments: CollectionConfig = {
   slug: 'bcl-payments',
-  labels: { singular: 'Sumbangan dalam talian', plural: 'Sumbangan dalam talian' },
+  labels: { singular: 'Penyumbang', plural: 'Penyumbang' },
   defaultSort: '-paid_at',
   admin: {
     group: GROUP.campaigns,
