@@ -1,5 +1,5 @@
 import type { Campaign } from '@/payload-types'
-import { img, srcSet } from '@/lib/format'
+import { img, imgFit, srcSet } from '@/lib/format'
 import { CampaignProgress } from './CampaignProgress'
 
 export const campaignHref = (c: Pick<Campaign, 'slug' | 'id'>) => `/kempen/${encodeURIComponent(c.slug || String(c.id))}`
@@ -21,7 +21,7 @@ export function CampaignCard({ campaign: c, ended = false }: { campaign: Campaig
   return (
     <article className="kempen-card">
       <a href={href} tabIndex={-1} aria-hidden="true">
-        <img src={pic?.src || '/assets/pelajar.jpg'} srcSet={pic ? set : undefined} sizes={pic && set ? CARD_SIZES : undefined} alt="" loading="lazy" />
+        <img {...imgFit(pic)} src={pic?.src || '/assets/pelajar.jpg'} srcSet={pic ? set : undefined} sizes={pic && set ? CARD_SIZES : undefined} alt="" loading="lazy" />
       </a>
       <p className="meta">
         <span className={ended ? 'kempen-status is-ended' : 'kempen-status'}>{ended ? 'Tamat' : 'Aktif'}</span>

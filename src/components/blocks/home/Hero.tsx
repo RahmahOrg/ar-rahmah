@@ -1,4 +1,4 @@
-import { img } from '@/lib/format'
+import { img, imgFit } from '@/lib/format'
 import { Buttons, type Button } from '../common'
 import type { BlockOf, BlockProps } from '../types'
 
@@ -23,6 +23,7 @@ export function HomeHero({ block: b, ctx }: BlockProps<BlockOf<'home-hero'>>) {
         <figure className="hero-photo">
           <div className="frame" data-parallax>
             <img
+              {...imgFit(hero)}
               src={hero.src}
               alt={hero.alt}
               width={hero.width ?? 1600}

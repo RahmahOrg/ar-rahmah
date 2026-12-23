@@ -70,6 +70,7 @@ export const msOverrides = {
     uploadNewLabel: 'Muat naik {{label}} baharu',
   },
   general: {
+    applyChanges: 'Guna perubahan',
     name: 'Nama',
     noDateSelected: 'Tiada tarikh dipilih.',
     noUpcomingEventsScheduled: 'Tiada jadual akan datang.',
@@ -225,6 +226,7 @@ export const msOverrides = {
     addFile: 'Tambah fail',
     addFiles: 'Tambah fail',
     crop: 'Potong',
+    cropToolDescription: 'Tarik bucu kotak, lukis kotak baharu atau ubah nombor di bawah.',
     download: 'Muat turun',
     dragAndDrop: 'Seret dan lepas fail',
     dragAndDropHere: 'atau seret dan lepas fail di sini',

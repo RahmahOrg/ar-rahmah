@@ -132,7 +132,7 @@ a:active { color: var(--color-ink-2); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
 .hero-photo { grid-column: 7 / span 6; margin-right: calc(-1 * var(--gutter) - max(0px, (100vw - var(--container)) / 2)); }
 .hero-photo .frame { width: 100%; aspect-ratio: 5 / 4; max-height: 640px; overflow: hidden; border-radius: var(--radius-card) 0 0 var(--radius-card); }
-.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
 .hero-photo figcaption { margin-top: var(--space-sm); }
 @media (max-width: 60rem) {
   .hero { padding-block: var(--space-xl) var(--space-2xl); }
@@ -173,8 +173,8 @@ a:active { color: var(--color-ink-2); }
 .facts dd { margin: var(--space-2xs) 0 0; font-weight: 600; }
 .chair { grid-column: 9 / span 4; }
 .chair .frame { overflow: hidden; border-radius: var(--radius-card); }
-.chair .frame img { transform: scale(1.32); transform-origin: 38% 30%; }
-.chair img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: var(--radius-card); background: var(--color-paper-2); }
+.chair .frame img { transform: scale(1.12); transform-origin: var(--fx, 50%) var(--fy, 0%); }
+.chair img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 20%); border-radius: var(--radius-card); background: var(--color-paper-2); }
 .chair blockquote { margin-top: var(--space-lg); font: 400 var(--text-xl)/1.35 var(--font-display); color: var(--color-ink); }
 .chair figcaption { margin-top: var(--space-md); }
 .chair figcaption b { display: block; color: var(--color-ink); font-size: var(--text-md); }
@@ -208,7 +208,7 @@ a:active { color: var(--color-ink-2); }
 .prog { display: grid; row-gap: var(--space-3xl); }
 .prog-panel { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: center; }
 .prog-photo { grid-column: 1 / span 7; grid-row: 1; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-card); background: var(--color-paper-2); }
-.prog-photo img { width: 100%; height: 100%; object-fit: cover; }
+.prog-photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
 .prog-text { grid-column: 9 / span 4; grid-row: 1; }
 .prog-text h3 { font-size: var(--text-2xl); line-height: 1.1; }
 .prog-text p { margin-top: var(--space-md); font-size: var(--text-lead); line-height: 1.5; color: var(--color-ink-2); }
@@ -313,7 +313,7 @@ a:active { color: var(--color-ink-2); }
 .news { display: grid; gap: var(--gap-columns); }
 .news article { min-width: 0; }
 .news article > a { display: block; }
-.news img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-card); background: var(--color-paper-2); }
+.news img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); border-radius: var(--radius-card); background: var(--color-paper-2); }
 .news .meta { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 .news h3 { margin-top: var(--space-xs); }
 .news h3 a { text-decoration: none; }
@@ -384,7 +384,7 @@ a:active { color: var(--color-ink-2); }
 
 /* ---------- penaung: poster hero ---------- */
 .poster { position: relative; overflow: hidden; display: grid; align-items: end; min-height: calc(92svh - var(--chrome-h)); color: var(--color-on-ink); }
-.poster > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.poster > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 40%); }
 .poster .container { position: relative; z-index: var(--z-raised); padding-block: var(--space-2xl); }
 .poster-panel { max-width: 640px; padding: var(--space-xl); background: var(--color-scrim); color: var(--color-on-ink); border-radius: var(--radius-card); }
 .poster h1 { color: var(--color-on-ink); font-size: var(--text-display-s); max-width: 16ch; }
@@ -470,9 +470,9 @@ a:active { color: var(--color-ink-2); }
 .lead-person { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap-columns); align-items: center; padding-bottom: var(--space-2xl); border-bottom: 1px solid var(--color-rule-strong); }
 .lead-person .ajk-photo { aspect-ratio: 4 / 5; }
 .lead-person h3 { font-size: var(--text-section); }
-.ajk-photo { position: relative; overflow: hidden; aspect-ratio: 1 / 1; border-radius: var(--radius-card); background: var(--color-paper-2); display: grid; place-items: center; font: 600 var(--text-2xl)/1 var(--font-display); color: var(--color-muted); }
-.ajk-photo.tight img { transform: scale(1.32); transform-origin: 38% 30%; }
-.ajk-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.ajk-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius-card); background: var(--color-paper-2); display: grid; place-items: center; font: 600 var(--text-2xl)/1 var(--font-display); color: var(--color-muted); }
+.ajk-photo.tight img { transform: scale(1.25); transform-origin: var(--fx, 50%) var(--fy, 20%); }
+.ajk-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 15%); }
 .role { margin-top: var(--space-xs); font-size: var(--text-lead); color: var(--color-accent-text); font-weight: 600; }
 .ajk-meta { margin: var(--space-md) 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-2xs); font-size: var(--text-sm); }
 .ajk-meta dt { color: var(--color-muted); }
@@ -639,7 +639,7 @@ html:not(.js) .bcl-embed.is-idle .bcl-embed__frame { display: none; }
   .pb-imgtext.is-flip .prog-text { grid-column: 1 / span 6; }
 }
 .pb-gallery { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
-.pb-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-card); background: var(--color-paper-2); }
+.pb-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); border-radius: var(--radius-card); background: var(--color-paper-2); }
 .pb-gallery figcaption { margin-top: var(--space-xs); }
 @media (max-width: 40rem) { .pb-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-sm); } }
 .pb-figures { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
@@ -700,5 +700,13 @@ main > .pb-cta:last-child { margin-bottom: var(--section-gap-s); }
 @media (prefers-reduced-motion: no-preference) and (max-width: 68rem) { .nav.open { animation: drop-in var(--dur-short) var(--ease-out) both; } }
 /* parallax: desktop with a mouse only; motion.js writes --py, at most 16px */
 @media (prefers-reduced-motion: no-preference) and (min-width: 60.0625rem) and (hover: hover) and (pointer: fine) {
-  html.js [data-parallax] > img { transform: translate3d(0, var(--py, 0px), 0) scale(1.08); }
+  html.js [data-parallax] > img { transform: translate3d(0, var(--py, 0px), 0) scale(1.06); transform-origin: var(--fx, 50%) var(--fy, 50%); }
 }
+
+/* Every cropped picture is centred unless the admin set a focal point (Gambar › Sunting gambar › Titik fokus):
+   imgFit (src/lib/format.ts) writes it as --fx/--fy, used above as object-position and zoom origin. */
+
+/* "HTML sendiri" block and "HTML penuh" pages (BUILD-NOTES §19). The pasted HTML lives in a Shadow DOM
+   (components/HtmlEmbed.tsx); only the outer box is styled here. */
+.pb-html.is-full, .pb-html-page { display: block; }
+.pb-html-page { min-height: 40vh; }

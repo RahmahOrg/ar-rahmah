@@ -2,6 +2,7 @@
  * src/components/blocks/common/index.tsx. Every block reuses the public site's existing classes; see BUILD-NOTES §12 and §14. */
 import type { Block } from 'payload'
 import { YOUTUBE_INVALID, youtubeId } from '../../lib/youtube'
+import { htmlField } from '../../fields/html'
 import { about, BLOCK_GROUP, buttons, defineBlock, heading } from '../shared'
 
 export const HeroBlock: Block = defineBlock({
@@ -233,6 +234,27 @@ export const CampaignsBlock: Block = defineBlock({
   ],
 })
 
+/** Pasted HTML + CSS for one section (BUILD-NOTES §19). Cleaned on save; rendered in a Shadow DOM so its CSS stays inside. */
+export const HtmlBlock: Block = defineBlock({
+  slug: 'html',
+  labels: { singular: 'HTML sendiri', plural: 'HTML sendiri' },
+  admin: { group: BLOCK_GROUP.basic },
+  fields: [
+    about('Tampal HTML dan CSS anda sendiri untuk satu bahagian halaman, cth. reka bentuk dari pereka atau kod sematan YouTube. Skrip dibuang sendiri.'),
+    htmlField('html', 'HTML', { required: true }),
+    {
+      name: 'html_width',
+      type: 'radio',
+      label: 'Lebar',
+      defaultValue: 'container',
+      options: [
+        { label: 'Lebar biasa (ikut kandungan lain)', value: 'container' },
+        { label: 'Lebar penuh (tepi ke tepi)', value: 'full' },
+      ],
+    },
+  ],
+})
+
 /** Area "common", in block-picker order. */
 export const COMMON_BLOCKS: Block[] = [
   HeroBlock,
@@ -246,4 +268,5 @@ export const COMMON_BLOCKS: Block[] = [
   LatestNewsBlock,
   VideoBlock,
   CampaignsBlock,
+  HtmlBlock,
 ]

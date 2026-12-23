@@ -1,5 +1,5 @@
 import type { News } from '@/payload-types'
-import { fmtDate, img, isoDay, srcSet } from '@/lib/format'
+import { fmtDate, img, imgFit, isoDay, srcSet } from '@/lib/format'
 
 export const newsHref = (n: Pick<News, 'slug' | 'id'>) => `/berita/${encodeURIComponent(n.slug || String(n.id))}`
 
@@ -23,6 +23,7 @@ export function NewsCard({ news, lead = false }: { news: News; lead?: boolean })
     <article>
       <a href={href}>
         <img
+          {...imgFit(pic)}
           src={pic?.src || '/assets/pelajar.jpg'}
           srcSet={pic ? set : undefined}
           sizes={pic && set ? (lead ? LEAD_SIZES : CARD_SIZES) : undefined}

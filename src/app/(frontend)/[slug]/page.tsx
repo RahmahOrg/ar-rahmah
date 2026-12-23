@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { PageShell } from '@/components'
 import { RenderBlocks, visibleBlocks, type LayoutBlock } from '@/components/RenderBlocks'
-import { pageFooterQuote } from '@/components/SystemPage'
+import { htmlPage, pageFooterQuote } from '@/components/SystemPage'
+import { HtmlEmbed } from '@/components/HtmlEmbed'
 import { PAGE_TOP_BLOCKS } from '@/blocks'
 import { getPageBySlug } from '@/lib/content'
 import { img } from '@/lib/format'
@@ -52,6 +53,16 @@ export default async function CmsPage({ params }: Props) {
   const blocks = (p.layout ?? []) as LayoutBlock[]
   const first = visibleBlocks(blocks)[0]
   const startsWithHero = Boolean(first && PAGE_TOP_BLOCKS.has(first.blockType))
+
+  const html = htmlPage(p)
+  if (html) {
+    return (
+      <PageShell current="page" path={`/${p.slug}`} footerQuote={pageFooterQuote(p)}>
+        <h1 className="visually-hidden">{p.title}</h1>
+        <HtmlEmbed html={html} className="pb-html-page" />
+      </PageShell>
+    )
+  }
 
   return (
     <PageShell current="page" path={`/${p.slug}`} footerQuote={pageFooterQuote(p)}>

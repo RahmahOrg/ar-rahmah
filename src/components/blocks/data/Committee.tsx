@@ -1,5 +1,5 @@
 import { getCommittee, type Committee as Member } from '@/lib/content'
-import { img, initials, telHref, type ImageSize } from '@/lib/format'
+import { img, imgFit, initials, telHref, type ImageSize } from '@/lib/format'
 import type { BlockOf, BlockProps } from '../types'
 
 /**
@@ -12,7 +12,7 @@ function Photo({ m, size }: { m: Member; size: ImageSize }) {
   const ini = initials(m.name)
   return (
     <div className={'ajk-photo' + (p && m.photo_tight ? ' tight' : '')} data-initials={p ? ini : undefined}>
-      {p ? <img src={p.src} alt={p.alt || m.name} loading="lazy" /> : ini}
+      {p ? <img {...imgFit(p)} src={p.src} alt={p.alt || m.name} loading="lazy" /> : ini}
     </div>
   )
 }

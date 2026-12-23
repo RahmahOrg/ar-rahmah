@@ -1,4 +1,4 @@
-import { img, srcSet } from '@/lib/format'
+import { img, imgFit, srcSet } from '@/lib/format'
 import type { BlockOf, BlockProps } from '../types'
 
 /** Programme photos used when a programme has no photo in the CMS (same files and alts as index.html). */
@@ -30,6 +30,7 @@ export function HomeProgrammes({ block: b, ctx }: BlockProps<BlockOf<'home-progr
                 {photo ? (
                   <div className="prog-photo">
                     <img
+                      {...imgFit(photo)}
                       src={photo.src}
                       srcSet={photoSet}
                       sizes={photoSet ? '(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 760px' : undefined}

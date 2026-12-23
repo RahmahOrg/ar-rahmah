@@ -1,4 +1,4 @@
-import { img } from '@/lib/format'
+import { img, imgFit } from '@/lib/format'
 import { Buttons, type Button } from '../common'
 import type { BlockOf, BlockProps } from '../types'
 
@@ -16,7 +16,7 @@ export function Poster({ block: b, ctx }: BlockProps<BlockOf<'penaung-poster'>>)
   const H = ctx.first ? 'h1' : 'h2'
   return (
     <section id={ctx.id} className="poster" data-parallax="">
-      <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchPriority="high" />
+      <img {...imgFit(hero)} src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchPriority="high" />
       <div className="container">
         <div className="poster-panel">
           <H>{b.heading}</H>

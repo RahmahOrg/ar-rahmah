@@ -75,7 +75,28 @@ export function initials(name: string | null | undefined): string {
     .join('')
 }
 
-export type Img = { src: string; alt: string; width?: number; height?: number }
+/**
+ * `fit`: how the picture sits in a cropped frame (spread it on the <img>: `<img {...imgFit(pic)} />`).
+ * - `--fx` / `--fy`: the focal point the admin chose in Gambar › Sunting gambar › Titik fokus (only when moved
+ *   off the default 50/50), read by the frame rules in style.css as `object-position` and zoom origin.
+ */
+export type ImgFit = { style?: Record<string, string> }
+export type Img = { src: string; alt: string; width?: number; height?: number; fit?: ImgFit }
+
+function fitOf(m: Media): ImgFit | undefined {
+  const fit: ImgFit = {}
+  const fx = m.focalX, fy = m.focalY
+  if (typeof fx === 'number' && typeof fy === 'number' && (Math.round(fx) !== 50 || Math.round(fy) !== 50)) {
+    const c = (n: number) => `${Math.min(100, Math.max(0, Math.round(n)))}%`
+    fit.style = { '--fx': c(fx), '--fy': c(fy) }
+  }
+  return fit.style ? fit : undefined
+}
+
+/** Props for an <img> from `img()`: the focal point (see ImgFit). Empty for fallbacks. */
+export function imgFit(pic: Img | null | undefined): ImgFit {
+  return pic?.fit ?? {}
+}
 export type ImageSize = 'thumb' | 'card' | 'large'
 
 /**
@@ -86,9 +107,10 @@ export type ImageSize = 'thumb' | 'card' | 'large'
 export function img(m: Media | number | null | undefined, size?: ImageSize): Img | null {
   if (!m || typeof m !== 'object') return null
   const s = size ? m.sizes?.[size] : undefined
-  if (s?.url) return { src: s.url, alt: m.alt || '', width: s.width ?? undefined, height: s.height ?? undefined }
+  const fit = fitOf(m)
+  if (s?.url) return { src: s.url, alt: m.alt || '', width: s.width ?? undefined, height: s.height ?? undefined, fit }
   if (!m.url) return null
-  return { src: m.url, alt: m.alt || '', width: m.width ?? undefined, height: m.height ?? undefined }
+  return { src: m.url, alt: m.alt || '', width: m.width ?? undefined, height: m.height ?? undefined, fit }
 }
 
 /**

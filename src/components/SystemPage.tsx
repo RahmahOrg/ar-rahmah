@@ -3,9 +3,14 @@ import { notFound } from 'next/navigation'
 import type { Page } from '@/payload-types'
 import { getSystemPage } from '@/lib/content'
 import { SYSTEM_PAGES, type SystemKey } from '@/lib/system-pages'
+import { HtmlEmbed } from './HtmlEmbed'
 import { PageShell } from './PageShell'
 import { RenderBlocks } from './RenderBlocks'
 import type { BlockContext, LayoutBlock } from './blocks/types'
+
+/** The page's own HTML when Kandungan › "Bina halaman dengan" is "HTML penuh" (BUILD-NOTES §19), else null. */
+export const htmlPage = (p: Pick<Page, 'content_mode' | 'page_html'>): string | null =>
+  p.content_mode === 'html' && p.page_html?.trim() ? p.page_html : null
 
 /** Footer quote of a page doc (pages.footer_quote / footer_quote_cite), or null. */
 export const pageFooterQuote = (p: Pick<Page, 'footer_quote' | 'footer_quote_cite'>) =>
@@ -28,7 +33,11 @@ export function SystemPageView({
   const key = doc.system_key
   return (
     <PageShell current={key} footerQuote={pageFooterQuote(doc)} giveHref={giveHref}>
-      <RenderBlocks blocks={doc.layout as LayoutBlock[]} page={key} path={SYSTEM_PAGES[key].path} searchParams={searchParams} />
+      {htmlPage(doc) ? (
+        <HtmlEmbed html={htmlPage(doc)!} className="pb-html-page" />
+      ) : (
+        <RenderBlocks blocks={doc.layout as LayoutBlock[]} page={key} path={SYSTEM_PAGES[key].path} searchParams={searchParams} />
+      )}
     </PageShell>
   )
 }

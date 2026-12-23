@@ -1087,3 +1087,54 @@ body {
 .ar-navlinks__link.is-active {
   border-color: var(--ar-gold);
 }
+
+/* ---------- Menu headers vs menu items: clearly different (2026-12-24) ----------
+   Header (HALAMAN, BERITA…): gold, website title font, not uppercase. Items: paper-white sans, indented
+   under a thin gold line, so it is easy to see which header they belong to. Active item: the gold pill above. */
+.nav .nav-group__toggle {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ar-gold);
+  min-height: 36px;
+  margin-bottom: 2px;
+}
+.nav .nav-group__toggle:hover,
+.nav .nav-group__toggle:focus-visible {
+  color: #f6d872;
+}
+.nav .nav-group__indicator svg .stroke,
+.nav .nav-group__toggle:hover .stroke,
+.nav .nav-group__toggle:focus-visible .stroke {
+  stroke: var(--ar-gold);
+}
+.nav .nav-group__content {
+  border-left: 1px solid rgba(233, 184, 36, 0.35);
+  margin-left: 2px;
+  padding-left: 12px;
+}
+.nav .nav-group__content .nav__link,
+.nav .nav-group__content a.nav__link {
+  font-family: 'Public Sans', system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--ar-on-ink);
+  margin-inline: -8px -12px;
+  width: calc(100% + 20px);
+}
+@media (max-width: 768px) {
+  .nav .nav-group__toggle {
+    font-size: 17px;
+    letter-spacing: 0;
+    color: var(--ar-gold);
+    min-height: 44px;
+  }
+  .nav .nav-group__indicator {
+    opacity: 1;
+  }
+}
+.nav .nav-group__content .nav__link:has(.nav__link-indicator) {
+  font-weight: 700;
+  color: var(--ar-navy);
+}

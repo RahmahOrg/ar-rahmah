@@ -7,7 +7,7 @@ import { CampaignProgress } from '@/components/CampaignProgress'
 import { RichBody } from '@/components/RichBody'
 import { campaignEnded, getActiveCampaigns, getCampaignBySlug, getSettings } from '@/lib/content'
 import { parseBcl } from '@/lib/bcl'
-import { img, srcSet, waHref } from '@/lib/format'
+import { img, imgFit, srcSet, waHref } from '@/lib/format'
 import { siteBase } from '../../berita/meta'
 
 export const dynamic = 'force-dynamic'
@@ -93,6 +93,7 @@ export default async function KempenPage({ params }: Props) {
           <figure className="hero-photo">
             <div className="frame" data-parallax>
               <img
+                {...imgFit(pic)}
                 src={pic?.src || '/assets/hero.jpg'}
                 srcSet={pic ? set : undefined}
                 sizes={pic && set ? '(max-width: 60rem) 100vw, 50vw' : undefined}

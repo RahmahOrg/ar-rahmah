@@ -3,7 +3,8 @@
 import type { CSSProperties } from 'react'
 import type { Campaign } from '@/payload-types'
 import { campaignEnded, getActiveCampaigns, getPublishedNews } from '@/lib/content'
-import { img, srcSet } from '@/lib/format'
+import { img, imgFit, srcSet } from '@/lib/format'
+import { HtmlEmbed } from '../../HtmlEmbed'
 import { resolveHref, type CmsLink, type LinkContext } from '@/lib/links'
 import { youtubeEmbed, youtubeId } from '@/lib/youtube'
 import { CampaignCard, CampaignGrid } from '../../CampaignCard'
@@ -65,6 +66,7 @@ function Hero({ block: b, ctx }: BlockProps<BlockOf<'hero'>>) {
         <figure className="hero-photo">
           <div className="frame" data-parallax>
             <img
+              {...imgFit(pic)}
               src={pic.src}
               srcSet={set}
               sizes={set ? '(max-width: 60rem) 100vw, 50vw' : undefined}
@@ -103,6 +105,7 @@ function ImageText({ block: b, ctx }: BlockProps<BlockOf<'imageText'>>) {
           {pic ? (
             <div className="prog-photo" data-reveal-image>
               <img
+                {...imgFit(pic)}
                 src={pic.src}
                 srcSet={set}
                 sizes={set ? '(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 760px' : undefined}
@@ -140,6 +143,7 @@ function Gallery({ block: b, ctx }: BlockProps<BlockOf<'gallery'>>) {
             <li key={it.id ?? i}>
               <figure>
                 <img
+                  {...imgFit(it.pic)}
                   src={it.pic!.src}
                   srcSet={it.set}
                   sizes={it.set ? '(max-width: 40rem) 50vw, (max-width: 60rem) 50vw, 460px' : undefined}
@@ -338,6 +342,19 @@ function PageHead({ block: b, ctx }: BlockProps<BlockOf<'page-head'>>) {
   )
 }
 
+/** "HTML sendiri": pasted HTML (cleaned on save) in a Shadow DOM; normal width or edge to edge. */
+function Html({ block: b, ctx }: BlockProps<BlockOf<'html'>>) {
+  if (!b.html) return null
+  if (b.html_width === 'full') return <HtmlEmbed html={b.html} id={ctx.id} className="pb-html is-full" />
+  return (
+    <section className="section pb-block pb-html" id={ctx.id}>
+      <div className="container">
+        <HtmlEmbed html={b.html} />
+      </div>
+    </section>
+  )
+}
+
 /** Area "common": slug → component. */
 export const COMMON_BLOCK_COMPONENTS: BlockMap = {
   hero: Hero,
@@ -351,4 +368,5 @@ export const COMMON_BLOCK_COMPONENTS: BlockMap = {
   latestNews: LatestNews,
   video: Video,
   campaignCards: Campaigns,
+  html: Html,
 }

@@ -12,6 +12,7 @@ import {
 import { GROUP } from '../admin/groups'
 import { hideFromPenulis, isEditorOrAbove, isStaffRole, publishedOrEditor, roleOf } from '../access'
 import { PAGE_BLOCKS } from '../blocks'
+import { htmlField } from '../fields/html'
 import { RESERVED_SLUGS, slugField } from '../fields/slug'
 import { previewURL, publicPath } from '../lib/preview'
 import { newDraftHook, placeholderTitleValidate } from '../lib/new-draft'
@@ -174,6 +175,22 @@ export const Pages: CollectionConfig = {
             'Susun blok dari atas ke bawah. Tarik ⋮⋮ untuk ubah turutan. Tanda "Sorok blok ini" untuk menyembunyikan satu bahagian tanpa memadamnya. Jika blok pertama bukan Hero atau Tajuk halaman, tajuk halaman dipapar dalam jalur biru di atas.',
           fields: [
             {
+              name: 'content_mode',
+              type: 'radio',
+              label: 'Bina halaman dengan',
+              defaultValue: 'blocks',
+              options: [
+                { label: 'Blok (biasa)', value: 'blocks' },
+                { label: 'HTML penuh (tampal reka bentuk sendiri)', value: 'html' },
+              ],
+              admin: {
+                layout: 'horizontal',
+                description:
+                  'HTML penuh: satu HTML menggantikan semua blok di bawah menu dan di atas kaki laman. Blok tidak dipadam; pilih "Blok" semula untuk kembali.',
+              },
+            },
+            htmlField('page_html', 'HTML halaman', { required: true, condition: (d) => d?.content_mode === 'html' }),
+            {
               name: 'layout',
               type: 'blocks',
               label: 'Blok halaman',
@@ -184,7 +201,7 @@ export const Pages: CollectionConfig = {
                 const key = (data as { system_key?: unknown } | undefined)?.system_key
                 return PAGE_BLOCKS.map((b) => b.slug).filter((slug) => !PAGE_ONLY_BLOCKS[slug] || PAGE_ONLY_BLOCKS[slug] === key)
               },
-              admin: { initCollapsed: true },
+              admin: { initCollapsed: true, condition: (data) => (data as { content_mode?: string })?.content_mode !== 'html' },
             },
             {
               type: 'collapsible',

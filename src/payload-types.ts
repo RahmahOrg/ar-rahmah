@@ -193,6 +193,14 @@ export interface Page {
    * Halaman utama laman web: alamatnya tetap dan ia tidak boleh dipadam.
    */
   system_key?: ('home' | 'penaung' | 'ketelusan' | 'ajk' | 'berita') | null;
+  /**
+   * HTML penuh: satu HTML menggantikan semua blok di bawah menu dan di atas kaki laman. Blok tidak dipadam; pilih "Blok" semula untuk kembali.
+   */
+  content_mode?: ('blocks' | 'html') | null;
+  /**
+   * Tampal HTML dan CSS (<style>) di sini. Skrip, onclick, borang dan iframe selain YouTube/Vimeo/Google Maps dibuang sendiri semasa disimpan. Gambar: muat naik di Tetapan › Gambar dan guna alamatnya, atau gambar dalam HTML (base64). Gaya CSS di sini hanya terkena bahagian ini, bukan menu atau kaki laman.
+   */
+  page_html?: string | null;
   layout?:
     | (
         | {
@@ -461,6 +469,24 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'campaignCards';
+          }
+        | {
+            /**
+             * Blok kekal di sini tetapi tidak dipapar di laman. Pautan menu ke ID anchor blok ini (cth. /#program) tidak akan berfungsi selagi ia disorok.
+             */
+            hidden?: boolean | null;
+            /**
+             * Untuk pautan terus ke bahagian ini, cth. "sumbang" untuk /#sumbang. Jangan ubah jika tidak pasti.
+             */
+            anchor?: string | null;
+            /**
+             * Tampal HTML dan CSS (<style>) di sini. Skrip, onclick, borang dan iframe selain YouTube/Vimeo/Google Maps dibuang sendiri semasa disimpan. Gambar: muat naik di Tetapan › Gambar dan guna alamatnya, atau gambar dalam HTML (base64). Gaya CSS di sini hanya terkena bahagian ini, bukan menu atau kaki laman.
+             */
+            html?: string | null;
+            html_width?: ('container' | 'full') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'html';
           }
         | HomeHeroBlock
         | HomeAboutBlock
@@ -1727,6 +1753,8 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   system_key?: T;
+  content_mode?: T;
+  page_html?: T;
   layout?:
     | T
     | {
@@ -1886,6 +1914,16 @@ export interface PagesSelect<T extends boolean = true> {
               heading?: T;
               mode?: T;
               campaign?: T;
+              id?: T;
+              blockName?: T;
+            };
+        html?:
+          | T
+          | {
+              hidden?: T;
+              anchor?: T;
+              html?: T;
+              html_width?: T;
               id?: T;
               blockName?: T;
             };

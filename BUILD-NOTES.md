@@ -796,3 +796,29 @@ Rules:
 - `jsdom` moved from devDependencies to dependencies (the converter needs it on the server). `src/types/jsdom.d.ts` types the bit we use.
 
 Checked: 16 BeriSalam int tests (6 new) pass. On localhost against a stand-in API (description with bold + list, picture, end date 31 Mar 2027): one sync filled summary, story, picture and end date; a second sync changed nothing.
+
+## 19. Pictures, own HTML, menu headers (2026-12-24)
+
+**Pictures follow the focal point.** Gambar › Sunting gambar › *Titik fokus* is stored by Payload (`focal_x`, `focal_y`).
+`img()` in `src/lib/format.ts` now returns `fit`; every cropped `<img>` on the site gets `{...imgFit(pic)}`, which sets
+`--fx`/`--fy` when the point is not the middle (50/50). The CSS uses `object-position: var(--fx,50%) var(--fy,…)` (and the
+same as `transform-origin` for the small zoom on the Chairman photo and the parallax). Defaults: centred; people photos keep
+the top (AJK 15%, Chairman 0%). The odd fixed crops (62% hero, 1.32× Chairman zoom with origin 38% 30%) are gone. AJK
+photos are 4:5 (they were square and cut off the body). To fix one picture: set its focal point in Gambar, no code.
+
+**Own HTML.** Two ways, both cleaned on save by `src/lib/html-sanitize.ts` (jsdom, allow-list; tests in
+`tests/int/html-sanitize.int.spec.ts`):
+- Block **"HTML sendiri"** (group Asas, `src/blocks/common`): one section among the other blocks; width normal or full.
+- Page option **Kandungan › "Bina halaman dengan" = HTML penuh** (`pages.content_mode` = `html`, `pages.page_html`): one HTML
+  replaces all blocks between the site menu and footer. The blocks are kept; switch back to "Blok" to use them again.
+
+Kept: layout and text tags, tables, `img`/`picture`/`video`, links, `class`/`id`/`style`/`data-*`/`aria-*`, `<style>` (also
+from a whole pasted document's `<head>`), iframes from YouTube, Vimeo and Google Maps. Removed: `<script>`, `on…` handlers,
+forms and inputs, `svg`/`object`/`embed`, other iframes, `javascript:` and non-picture `data:` addresses, CSS `@import`,
+`expression()`, unsafe `url()`. `target=_blank` links get `rel=noopener noreferrer`. Limit 3 MB.
+On the site it renders in a **Shadow DOM** (`src/components/HtmlEmbed.tsx`, declarative `<template shadowrootmode>` so it
+shows without JS): pasted CSS cannot restyle the site header or footer, and the site CSS does not change the pasted design.
+A page in HTML mode still gets a hidden `<h1>` with the page title.
+
+**Admin menu headers.** Group headers (Halaman, Berita, Kempen…) are gold in the title font (Newsreader); the items under
+them are white sans, indented under a thin gold line. Active item: gold pill (§17). CSS at the end of `custom.scss`.

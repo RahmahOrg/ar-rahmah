@@ -1,5 +1,5 @@
 import { getSettings } from '@/lib/content'
-import { img, paragraphs } from '@/lib/format'
+import { img, imgFit, paragraphs } from '@/lib/format'
 import type { BlockOf, BlockProps } from '../types'
 
 /**
@@ -58,6 +58,7 @@ export async function HomeAbout({ block: b, ctx }: BlockProps<BlockOf<'home-abou
           <figure className="chair" data-stagger>
             <div className="frame" data-reveal-image>
               <img
+                {...imgFit(chair)}
                 src={chair.src}
                 alt={chair.alt || b.chair_name || ''}
                 width={chair.width ?? 393}
