@@ -17,6 +17,10 @@ export function NavLinks() {
         </span>
       </Link>
       <Link className={`ar-navlinks__link${onDashboard ? ' is-active' : ''}`} href="/admin" aria-current={onDashboard ? 'page' : undefined}>
+        <svg className="ar-navlinks__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          <path d="M3 9.2 10 3.5l7 5.7" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M5 8v8.5h3.6v-4.6h2.8v4.6H15V8" strokeLinejoin="round" />
+        </svg>
         Papan pemuka
       </Link>
     </div>

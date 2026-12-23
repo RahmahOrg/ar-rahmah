@@ -524,7 +524,7 @@ body {
 .ar-dash {
   padding-top: 8px;
   padding-bottom: var(--spacing-view-bottom);
-  max-width: 1100px;
+  max-width: 1640px;
 }
 .ar-dash__date {
   margin: 0 0 4px;
@@ -1293,38 +1293,6 @@ html[data-enq-new] #nav-enquiries::after {
 }
 #nav-enquiries { display: flex; align-items: center; gap: 8px; }
 
-/* Dashboard: enquiry alert */
-.ar-alert {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  flex-wrap: wrap;
-  margin: 0 0 24px;
-  padding: 18px 20px;
-  border: 1px solid #f0c2bc;
-  border-left: 5px solid #c0392b;
-  border-radius: var(--style-radius-m, 6px);
-  background: #fdf1ef;
-}
-.ar-alert__title { margin: 0 0 6px; font: 600 18px/1.3 var(--font-display); color: #8f2a1f; }
-.ar-alert__list { margin: 0; padding: 0; list-style: none; font-size: 14px; }
-.ar-alert__list li { padding: 2px 0; }
-.ar-alert__list a { font-weight: 600; color: var(--ar-navy); }
-.ar-alert__when { color: #7a6f6c; }
-.ar-alert__btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: var(--style-radius-s);
-  background: #c0392b;
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-}
-.ar-alert__btn:hover { background: #a93226; text-decoration: none; }
-
 /* Dashboard: money per campaign */
 .ar-funds {
   display: grid;
@@ -1368,7 +1336,6 @@ html[data-enq-new] #nav-enquiries::after {
 .ar-fund__meta strong { color: var(--ar-navy); font-size: 14px; }
 @media (max-width: 900px) {
   .ar-funds { grid-template-columns: 1fr; }
-  .ar-alert__btn { width: 100%; justify-content: center; }
 }
 
 /* "← Kembali ke …" where the breadcrumb was (BackButton.tsx). */
@@ -1391,3 +1358,127 @@ html[data-enq-new] #nav-enquiries::after {
 @media (max-width: 640px) {
   .ar-back__to { display: none; }
 }
+
+/* "Panduan" (HelpButton.tsx) sits left of "Lihat laman web"; the actions row needs a gap. */
+.app-header__actions { gap: 8px; }
+@media (max-width: 640px) {
+  .ar-help span { display: none; }
+  .ar-help { padding: 0 10px; }
+}
+/* Dashboard: Panduan & latihan */
+.ar-help-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ar-help-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-m, 6px);
+  background: #fff;
+  color: var(--ar-navy);
+  text-decoration: none;
+}
+.ar-help-card:hover { border-color: var(--ar-navy); text-decoration: none; }
+.ar-help-card:focus-visible { outline: 2px solid var(--ar-gold); outline-offset: 2px; }
+.ar-help-card__kind { align-self: flex-start; padding: 1px 8px; border-radius: 4px; background: #c0392b; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.ar-help-card__title { font: 600 18px/1.3 var(--font-display); }
+.ar-help-card__sub { font-size: 13px; color: var(--theme-elevation-600); }
+.ar-help-card--plain { background: transparent; border-style: dashed; }
+
+/* Bell in the top bar (NotificationBell.tsx) */
+.ar-bell { position: relative; }
+.ar-bell__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--ar-line, #d9d3c3);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ar-navy);
+  cursor: pointer;
+}
+.ar-bell__btn:hover, .ar-bell__btn[aria-expanded='true'] { background: #fff; border-color: var(--ar-navy); }
+.ar-bell__btn:focus-visible { outline: 2px solid var(--ar-gold); outline-offset: 2px; }
+.ar-bell__btn svg { width: 20px; height: 20px; }
+.ar-bell__count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--theme-bg, #f8f6f0);
+  border-radius: 10px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.ar-bell__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: min(340px, calc(100vw - 24px));
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-m, 8px);
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(10, 42, 85, 0.16);
+  overflow: hidden;
+}
+.ar-bell__head { margin: 0; padding: 12px 16px; font: 600 15px/1.3 var(--font-display); border-bottom: 1px solid var(--theme-elevation-100); }
+.ar-bell__list { margin: 0; padding: 4px 0; list-style: none; }
+.ar-bell__item { display: flex; gap: 10px; padding: 10px 16px; color: var(--ar-navy); text-decoration: none; }
+.ar-bell__item:hover, .ar-bell__item:focus-visible { background: var(--theme-elevation-50); text-decoration: none; }
+.ar-bell__dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #c0392b; }
+.ar-bell__text { display: flex; flex-direction: column; min-width: 0; }
+.ar-bell__name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-bell__meta { font-size: 12px; color: var(--theme-elevation-600); }
+.ar-bell__empty { margin: 0; padding: 14px 16px; font-size: 14px; color: var(--theme-elevation-600); }
+.ar-bell__all { display: block; padding: 11px 16px; border-top: 1px solid var(--theme-elevation-100); font-weight: 600; font-size: 14px; color: var(--ar-navy); text-decoration: none; }
+.ar-bell__all:hover { background: var(--theme-elevation-50); text-decoration: none; }
+@media (max-width: 640px) {
+  .ar-bell__panel { position: fixed; top: 60px; right: 12px; }
+}
+
+/* Dashboard: two columns on wide screens (main + right column), one column below 1400px. */
+.ar-dash__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.ar-dash__main { min-width: 0; max-width: 1100px; }
+.ar-dash__side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+@media (min-width: 1400px) {
+  .ar-dash__grid { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); align-items: start; }
+  .ar-dash__main { max-width: none; }
+  .ar-dash__side { position: sticky; top: calc(var(--app-header-height, 56px) + 16px); margin-top: 28px; }
+}
+@media (min-width: 900px) and (max-width: 1399px) {
+  .ar-dash__side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+}
+.ar-side { border: 1px solid var(--theme-elevation-100); border-radius: var(--style-radius-m, 8px); background: #fff; overflow: hidden; }
+.ar-side__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 10px; }
+.ar-side__title { margin: 0; font: 600 17px/1.3 var(--font-display); color: var(--ar-navy); }
+.ar-side__more { font-size: 13px; font-weight: 600; color: var(--ar-navy); }
+.ar-side__list { margin: 0; padding: 0 0 6px; list-style: none; }
+.ar-side__item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 16px; color: var(--ar-navy); text-decoration: none; }
+.ar-side__item:hover, .ar-side__item:focus-visible { background: var(--theme-elevation-50); text-decoration: none; }
+.ar-side__main { display: flex; flex-direction: column; min-width: 0; }
+.ar-side__name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-side__meta { font-size: 12px; color: var(--theme-elevation-600); }
+.ar-act { display: flex; gap: 10px; padding: 8px 16px; }
+.ar-act__text { font-size: 13.5px; line-height: 1.45; color: var(--ar-navy); overflow-wrap: anywhere; }
+.ar-act__text em { font-style: normal; font-weight: 600; }
+.ar-act__dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #b7b2a6; }
+.ar-act__dot--publish, .ar-act__dot--create { background: #2e8b57; }
+.ar-act__dot--delete { background: #c0392b; }
+.ar-act__dot--update, .ar-act__dot--draft { background: var(--ar-gold); }
+.ar-act__dot--login { background: #1f4f9c; }
+.ar-tag--red { background: #fbe4e1; color: #a12a1e; }
+/* Initials avatar: centred in the circle (the plain .ar-avatar rule above sets display:block). */
+.ar-avatar.ar-avatar--initials { display: grid; place-items: center; width: 34px; height: 34px; font-size: 12.5px; letter-spacing: .02em; }
+/* House icon on "Papan pemuka" */
+.ar-navlinks__link { gap: 10px; }
+.ar-navlinks__icon { width: 20px; height: 20px; flex: none; }

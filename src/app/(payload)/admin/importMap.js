@@ -39,6 +39,8 @@ import { ExportEnquiries as ExportEnquiries_ef7731150c4eb2c9425088410d53f11e } f
 import { Avatar as Avatar_7755d814caa876cc147a54fb2cf67784 } from '../../../admin/components/Avatar'
 import { Icon as Icon_fde206bfba86c5e4225a034862628d02 } from '../../../admin/components/Icon'
 import { Logo as Logo_ee23b055e36af2f792f5acea4d3aaff6 } from '../../../admin/components/Logo'
+import { NotificationBell as NotificationBell_a5d0842aed6dab287990ded837aaf62d } from '../../../admin/components/NotificationBell'
+import { HelpButton as HelpButton_b428c65ae0ba654040c5d2f853b03035 } from '../../../admin/components/HelpButton'
 import { ViewSite as ViewSite_02ca86973b7f0542dcff611e03146c06 } from '../../../admin/components/ViewSite'
 import { NavProfile as NavProfile_f19608f0cd5d8f3719750b70ee071a2b } from '../../../admin/components/NavProfile'
 import { NavLinks as NavLinks_e48bc0a85a7347dc4c5f53af6d61a375 } from '../../../admin/components/NavLinks'
@@ -93,6 +95,8 @@ export const importMap = {
   "/admin/components/Avatar#Avatar": Avatar_7755d814caa876cc147a54fb2cf67784,
   "/admin/components/Icon#Icon": Icon_fde206bfba86c5e4225a034862628d02,
   "/admin/components/Logo#Logo": Logo_ee23b055e36af2f792f5acea4d3aaff6,
+  "/admin/components/NotificationBell#NotificationBell": NotificationBell_a5d0842aed6dab287990ded837aaf62d,
+  "/admin/components/HelpButton#HelpButton": HelpButton_b428c65ae0ba654040c5d2f853b03035,
   "/admin/components/ViewSite#ViewSite": ViewSite_02ca86973b7f0542dcff611e03146c06,
   "/admin/components/NavProfile#NavProfile": NavProfile_f19608f0cd5d8f3719750b70ee071a2b,
   "/admin/components/NavLinks#NavLinks": NavLinks_e48bc0a85a7347dc4c5f53af6d61a375,

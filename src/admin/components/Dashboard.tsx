@@ -2,12 +2,13 @@ import Link from 'next/link'
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 import { roleOf, type Role } from '../../access'
+import { ACTIVITY_ACTIONS } from '../../lib/activity'
 import { getCampaignTotals } from '../../lib/content'
 import { isSystemKey, type SystemKey } from '../../lib/system-pages'
 
 /**
  * Simple Malay dashboard that replaces Payload's card grid (admin.components.views.dashboard).
- * Greeting, an alert for unanswered Penaung enquiries, a few counters, money collected per campaign (highest first),
+ * Greeting, a few counters (new Penaung enquiries also ring the bell in the top bar, NotificationBell.tsx), money collected per campaign (highest first),
  * big quick actions, then one line per nav group saying what is edited there.
  * Penulis only sees news-related things.
  */
@@ -21,17 +22,21 @@ const ROLE_LABEL: Record<Role, string> = {
 
 const rm = (n: number) => `RM ${n.toLocaleString('ms-MY', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 
+type RecentEnquiry = { id: number; name: string; tier?: string | null; status?: string | null; createdAt: string }
+type ActivityRow = { id: number; actor_label?: string | null; action: string; target_label?: string | null; title?: string | null; updatedAt: string }
+
+const ENQ_TONE: Record<string, string> = { Baharu: 'amber', Dihubungi: 'blue', Selesai: 'green' }
+const ACTION_WORD: Record<string, string> = Object.fromEntries(ACTIVITY_ACTIONS.map((a) => [a.value, a.label]))
+
 /** "24 Dis, 3:05 ptg" in Malaysia time. */
-function shortWhen(iso?: string | null): string {
+function shortDate(iso?: string | null): string {
   if (!iso) return ''
   const d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000)
   const h = d.getUTCHours()
-  const m = String(d.getUTCMinutes()).padStart(2, '0')
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]!.slice(0, 3)}, ${h % 12 || 12}:${m} ${h < 12 ? 'pg' : 'ptg'}`
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]!.slice(0, 3)}, ${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'pg' : 'ptg'}`
 }
 
 type CampaignRow = { id: number; title: string; active: boolean; total: number; target: number; pct: number | null }
-type NewEnquiry = { id: number; name: string; tier?: string | null; createdAt: string }
 
 const MONTHS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember']
 const DAYS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu']
@@ -150,15 +155,22 @@ export async function Dashboard(props: AdminViewServerProps) {
     count('news', { _status: { equals: 'draft' } }),
   ])
 
-  // Newest unanswered Penaung enquiries, for the alert at the top.
-  let latest: NewEnquiry[] = []
-  if (!isPenulis && newEnquiries) {
+  // Right column: latest enquiries (any status) and the latest changes (Log aktiviti; Admin and up only).
+  let recentEnq: RecentEnquiry[] = []
+  let activity: ActivityRow[] = []
+  if (!isPenulis) {
     try {
-      const r = await payload.find({ collection: 'enquiries', where: { status: { equals: 'Baharu' } }, sort: '-createdAt', limit: 3, depth: 0, req, overrideAccess: false })
-      latest = r.docs as unknown as NewEnquiry[]
+      const r = await payload.find({ collection: 'enquiries', sort: '-createdAt', limit: 5, depth: 0, req, overrideAccess: false })
+      recentEnq = r.docs as unknown as RecentEnquiry[]
     } catch {
       /* no access */
     }
+  }
+  try {
+    const r = await payload.find({ collection: 'activity-log', where: { action: { not_equals: 'login' } }, sort: '-updatedAt', limit: 6, depth: 0, req, overrideAccess: false })
+    activity = r.docs as unknown as ActivityRow[]
+  } catch {
+    /* Log aktiviti is for Admin and up */
   }
 
   // Money collected per published campaign (same sums as the site: BeriSalam + webhook + "Kutipan lain").
@@ -250,28 +262,8 @@ export async function Dashboard(props: AdminViewServerProps) {
         </p>
       </header>
 
-      {latest.length ? (
-        <section className="ar-alert" aria-labelledby="ar-alert-h" role="status">
-          <div className="ar-alert__body">
-            <h2 id="ar-alert-h" className="ar-alert__title">
-              {newEnquiries} pertanyaan Penaung Dakwah belum dihubungi
-            </h2>
-            <ul className="ar-alert__list">
-              {latest.map((e) => (
-                <li key={e.id}>
-                  <Link href={`/admin/collections/enquiries/${e.id}`}>{e.name}</Link>
-                  {e.tier ? <span> · {e.tier}</span> : null}
-                  <span className="ar-alert__when"> · {shortWhen(e.createdAt)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Link className="ar-alert__btn" href="/admin/collections/enquiries?where[status][equals]=Baharu">
-            Lihat & hubungi
-          </Link>
-        </section>
-      ) : null}
-
+      <div className="ar-dash__grid">
+        <div className="ar-dash__main">
       <section aria-label="Ringkasan" className="ar-dash__counters">
         {counters.map((c) => (
           <Link key={c.label} href={c.href} className={`ar-counter${c.alert ? ' ar-counter--alert' : ''}`}>
@@ -372,6 +364,102 @@ export async function Dashboard(props: AdminViewServerProps) {
           ))}
         </ul>
       </section>
+        </div>
+
+        <aside className="ar-dash__side" aria-label="Maklumat sisi">
+          {recentEnq.length ? (
+            <section className="ar-side" aria-labelledby="ar-side-enq">
+              <div className="ar-side__head">
+                <h2 id="ar-side-enq" className="ar-side__title">
+                  Pertanyaan terbaru
+                </h2>
+                <Link href="/admin/collections/enquiries" className="ar-side__more">
+                  Semua
+                </Link>
+              </div>
+              <ul className="ar-side__list">
+                {recentEnq.map((e) => (
+                  <li key={e.id}>
+                    <Link href={`/admin/collections/enquiries/${e.id}`} className="ar-side__item">
+                      <span className="ar-side__main">
+                        <span className="ar-side__name">{e.name}</span>
+                        <span className="ar-side__meta">
+                          {e.tier ? `${e.tier} · ` : ''}
+                          {shortDate(e.createdAt)}
+                        </span>
+                      </span>
+                      <span className={`ar-tag ar-tag--${ENQ_TONE[e.status ?? ''] ?? 'grey'}`}>{e.status}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {activity.length ? (
+            <section className="ar-side" aria-labelledby="ar-side-act">
+              <div className="ar-side__head">
+                <h2 id="ar-side-act" className="ar-side__title">
+                  Aktiviti terkini
+                </h2>
+                <Link href="/admin/collections/activity-log" className="ar-side__more">
+                  Semua
+                </Link>
+              </div>
+              <ul className="ar-side__list ar-side__list--act">
+                {activity.map((a) => (
+                  <li key={a.id} className="ar-act">
+                    <span className={`ar-act__dot ar-act__dot--${a.action}`} aria-hidden="true" />
+                    <span className="ar-side__main">
+                      <span className="ar-act__text">
+                        <b>{(a.actor_label || 'Sistem').replace(/\s*\(.*\)$/, '')}</b> {(ACTION_WORD[a.action] ?? a.action).toLowerCase()} {a.target_label ? <em>{a.target_label}</em> : null}
+                        {a.title ? `: ${a.title}` : ''}
+                      </span>
+                      <span className="ar-side__meta">{shortDate(a.updatedAt)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section className="ar-side" aria-labelledby="ar-side-help">
+            <div className="ar-side__head">
+              <h2 id="ar-side-help" className="ar-side__title">
+                Panduan & latihan
+              </h2>
+            </div>
+            <ul className="ar-side__list">
+              <li>
+                <a className="ar-side__item" href="/api/panduan/manual?lihat" target="_blank" rel="noopener">
+                  <span className="ar-side__main">
+                    <span className="ar-side__name">Manual pengguna</span>
+                    <span className="ar-side__meta">Langkah demi langkah dengan gambar skrin</span>
+                  </span>
+                  <span className="ar-tag ar-tag--red">PDF</span>
+                </a>
+              </li>
+              <li>
+                <a className="ar-side__item" href="/api/panduan/slide?lihat" target="_blank" rel="noopener">
+                  <span className="ar-side__main">
+                    <span className="ar-side__name">Slide latihan</span>
+                    <span className="ar-side__meta">Ringkasan untuk sesi latihan</span>
+                  </span>
+                  <span className="ar-tag ar-tag--red">PDF</span>
+                </a>
+              </li>
+              <li>
+                <a className="ar-side__item" href="/api/panduan/manual">
+                  <span className="ar-side__main">
+                    <span className="ar-side__name">Muat turun manual ↓</span>
+                    <span className="ar-side__meta">Simpan ke komputer untuk dicetak</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </aside>
+      </div>
     </div>
   )
 }

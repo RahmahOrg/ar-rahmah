@@ -860,3 +860,21 @@ never moves by itself. One picture only = the old still photo with parallax. The
   - "Kutipan kempen" shows the total of all published campaigns, the total of active campaigns only, and every campaign ranked by amount collected, with a progress bar.
   - It uses `getCampaignTotals()` (src/lib/content.ts), the same sum as the site.
 - **Rename.** "Sumbangan dalam talian" is now "Penyumbang".
+
+## 21. Bell, wide dashboard, Panduan downloads (2026-12-24)
+
+- **Bell.**
+  - NotificationBell.tsx in the top bar replaces the red box on the dashboard.
+  - It shows a red count of "Baharu" Penaung enquiries and opens the 5 newest. It checks every minute.
+  - The red number on the menu item stays.
+- **Dashboard on wide screens (≥1400px).** A right column holds three lists:
+  - Pertanyaan terbaru, any status, shown as labels.
+  - Aktiviti terkini: the last 6 changes, without log-ins (Admin and up only).
+  - Panduan & latihan.
+  - Between 900 and 1399px these sit under the main column as cards.
+- **Panduan.**
+  - `GET /api/panduan/manual` and `/api/panduan/slide` serve the PDFs in `/panduan` (repo folder, not public) to logged-in users only; anyone else gets 401.
+  - `?lihat` opens the file in the browser; without it, the file downloads.
+  - It is reached from the "Panduan" button in the top bar (HelpButton.tsx) and from the dashboard.
+  - Rebuild the PDFs in `ar-rahmah-manual`, then copy them here.
+- "Papan pemuka" has a house icon; the initials avatar is centred.

@@ -8,6 +8,7 @@ import sharp from 'sharp'
 
 import { msOverrides } from './admin/i18n-ms'
 import { withListCells } from './admin/list-cells'
+import { panduanEndpoint } from './lib/panduan'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -84,7 +85,7 @@ export default buildConfig({
       beforeNavLinks: ['/admin/components/NavLinks#NavLinks'],
       afterNavLinks: ['/admin/components/NavProfile#NavProfile'],
       // Top bar, right side, beside the profile photo.
-      actions: ['/admin/components/ViewSite#ViewSite'],
+      actions: ['/admin/components/NotificationBell#NotificationBell', '/admin/components/HelpButton#HelpButton', '/admin/components/ViewSite#ViewSite'],
       views: {
         dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
       },
@@ -117,6 +118,8 @@ export default buildConfig({
         }),
       }
     : {}),
+  // GET /api/panduan/manual | /slide: the training PDFs for logged-in staff (src/lib/panduan.ts).
+  endpoints: [panduanEndpoint],
   // Malay UI: Payload ships no "ms" language. English stays the only language (Payload's default)
   // and its visible strings are overridden with Malay in src/admin/i18n-ms.ts.
   i18n: {
