@@ -194,15 +194,35 @@ a:active { color: var(--color-ink-2); }
 /* ---------- vision band and the model ---------- */
 .statement { font: 400 var(--text-section)/1.15 var(--font-display); letter-spacing: var(--tracking-display); max-width: 26ch; text-wrap: balance; color: var(--color-on-ink); }
 .band-ink .statement-cap { margin-top: var(--space-lg); color: var(--color-accent); }
-.model { margin-top: var(--space-3xl); padding-top: var(--space-xl); border-top: 1px solid var(--color-on-ink-rule); }
+/* Model pembangunan (2026-12-24): a journey. Round markers on one line, the line and markers warm from blue to gold
+   (--k: 0 first step .. 1 last, set in Vision.tsx; gold at rising opacity, so the hue stays gold), the last step filled gold. The line draws in when the list is revealed. */
+.model { --dot: 56px; margin-top: var(--space-3xl); padding: var(--space-2xl) var(--space-xl) var(--space-xl); border: 1px solid var(--color-on-ink-rule); border-radius: var(--radius-card); background: linear-gradient(180deg, oklch(100% 0 0 / 0.035), oklch(100% 0 0 / 0)); }
 .model h3 { font-size: var(--text-title); }
 .model > p { margin-top: var(--space-xs); color: var(--color-on-ink-muted); max-width: 60ch; }
-.model ol { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-xl); }
-.model li { counter-increment: step; padding-top: var(--space-md); border-top: 2px solid var(--color-on-ink-rule); font-weight: 600; line-height: 1.35; }
-.model li::before { content: counter(step); display: block; margin-bottom: var(--space-xs); font: 600 var(--text-2xl)/1 var(--font-display); color: var(--color-accent); font-variant-numeric: tabular-nums; }
-.model li:last-child { border-top-color: var(--color-accent); }
-@media (max-width: 60rem) { .model ol { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--space-lg); } }
-@media (max-width: 40rem) { .model ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.model ol { --gap: var(--space-sm); position: relative; list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: var(--gap); margin-top: var(--space-2xl); }
+.model ol::before { content: ""; position: absolute; top: calc(var(--dot) / 2 - 1px); left: calc((100% - (var(--n, 7) - 1) * var(--gap)) / var(--n, 7) / 2); right: calc((100% - (var(--n, 7) - 1) * var(--gap)) / var(--n, 7) / 2); height: 2px; background: linear-gradient(90deg, oklch(80.5% 0.157 88 / 0.2), var(--color-accent)); transform-origin: left center; }
+.model li { counter-increment: step; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-sm); font-weight: 600; line-height: 1.35; color: var(--color-on-ink); }
+.model li::before { content: counter(step); position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: var(--dot); height: var(--dot); border-radius: 50%; border: 2px solid oklch(80.5% 0.157 88 / calc(0.22 + var(--k, 0) * 0.78)); background: var(--color-ink); color: var(--color-accent); font: 600 var(--text-xl)/1 var(--font-display); font-variant-numeric: tabular-nums; transition: transform 0.25s var(--ease-out), background-color 0.25s; }
+.model li span { max-width: 13ch; }
+.model li:hover::before { transform: scale(1.08); background: var(--color-ink-deep); }
+.model li:last-child::before { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-ink); box-shadow: 0 0 0 6px oklch(80.5% 0.157 88 / 0.18), 0 0 32px oklch(80.5% 0.157 88 / 0.35); }
+.model li:last-child { color: var(--color-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .model ol[data-stagger]::before { transform: scaleX(0); transition: transform 1.4s var(--ease-in-out) 0.15s; }
+  html.js .model ol[data-stagger].is-in::before { transform: none; }
+}
+/* tablets and phones: a vertical timeline, marker left, words right */
+@media (max-width: 60rem) {
+  .model { --dot: 44px; padding: var(--space-xl) var(--space-lg); }
+  .model ol { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .model ol::before { top: calc(var(--dot) / 2); bottom: calc(var(--dot) / 2); left: calc(var(--dot) / 2 - 1px); right: auto; width: 2px; height: auto; background: linear-gradient(180deg, oklch(80.5% 0.157 88 / 0.2), var(--color-accent)); transform-origin: center top; }
+  .model li { flex-direction: row; text-align: left; gap: var(--space-md); }
+  .model li::before { font-size: var(--text-lg); }
+  .model li span { max-width: none; }
+}
+@media (max-width: 60rem) and (prefers-reduced-motion: no-preference) {
+  html.js .model ol[data-stagger]::before { transform: scaleY(0); }
+}
 
 /* ---------- programmes: three panels, a large photograph beside its text; tabs once motion.js runs ---------- */
 .prog { display: grid; row-gap: var(--space-3xl); }
