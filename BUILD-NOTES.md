@@ -822,3 +822,10 @@ A page in HTML mode still gets a hidden `<h1>` with the page title.
 
 **Admin menu headers.** Group headers (Halaman, Berita, Kempen…) are gold in the title font (Newsreader); the items under
 them are white sans, indented under a thin gold line. Active item: gold pill (§17). CSS at the end of `custom.scss`.
+
+**Home hero photo and slider (2026-12-24).** The photo now sits inside the page width (6 of 12 columns, 3:2, all corners
+rounded); it used to run off the right edge of the screen, which looked cut off on wide screens. The hero height is capped
+(40rem) so tall screens have no big empty band. Hero laman utama › **Gambar tambahan (slider)** (`slides`, up to 5, each
+picture + caption): when filled, `HeroSlider.tsx` cross-fades every 6 s with a slow zoom, dots with a progress fill, arrows
+(on hover; always on touch) and a pause button. It waits on hover/focus and while the tab is hidden; with "reduce motion" it
+never moves by itself. One picture only = the old still photo with parallax. The caption follows the active slide.

@@ -750,6 +750,16 @@ export interface HomeHeroBlock {
    */
   image?: (number | null) | Media;
   caption?: string | null;
+  /**
+   * Pilihan. Jika diisi, gambar di atas dan gambar di sini bertukar sendiri setiap 6 saat (slider). Biarkan kosong untuk satu gambar sahaja.
+   */
+  slides?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   buttons?:
     | {
         label: string;
@@ -1988,6 +1998,13 @@ export interface HomeHeroBlockSelect<T extends boolean = true> {
   text?: T;
   image?: T;
   caption?: T;
+  slides?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
   buttons?:
     | T
     | {
