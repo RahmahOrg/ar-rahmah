@@ -1482,3 +1482,7 @@ html[data-enq-new] #nav-enquiries::after {
 /* House icon on "Papan pemuka" */
 .ar-navlinks__link { gap: 10px; }
 .ar-navlinks__icon { width: 20px; height: 20px; flex: none; }
+/* Four counters stay on one row next to the right column. */
+@media (min-width: 1400px) {
+  .ar-dash__main .ar-dash__counters { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+}
